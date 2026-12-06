@@ -1050,3 +1050,188 @@ a:focus-visible{
   html{scroll-behavior:auto}
   *,*:before,*:after{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important}
 }
+
+
+/* TAHAP 6 — EVENT & WEDDING GIFT REFINEMENT */
+.announcement{
+  position:relative;
+  isolation:isolate;
+  overflow:hidden;
+}
+.announcement:before,
+.announcement:after{
+  content:"";
+  position:absolute;
+  z-index:-1;
+  width:190px;
+  height:190px;
+  border:1px solid rgba(177,151,107,.12);
+  border-radius:50%;
+  pointer-events:none;
+}
+.announcement:before{top:110px;left:-132px;box-shadow:0 0 0 14px rgba(177,151,107,.025),0 0 0 30px rgba(177,151,107,.02)}
+.announcement:after{right:-132px;bottom:120px;box-shadow:0 0 0 14px rgba(177,151,107,.025),0 0 0 30px rgba(177,151,107,.02)}
+.event-panel{
+  border-radius:2px;
+  overflow:hidden;
+  box-shadow:0 24px 64px rgba(60,48,28,.085),0 3px 10px rgba(60,48,28,.035);
+}
+.event-panel:after{
+  content:"";
+  position:absolute;
+  left:50%;
+  bottom:0;
+  width:76px;
+  height:3px;
+  background:linear-gradient(90deg,transparent,var(--gold),transparent);
+  transform:translateX(-50%);
+}
+.event-flower{margin-bottom:4px}
+.event-label{font-weight:700}
+.event-panel h3{max-width:100%;text-wrap:balance}
+.event-time{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  min-height:36px;
+  margin:5px auto 19px!important;
+  padding:8px 15px;
+  border:1px solid rgba(182,154,106,.32);
+  background:rgba(255,255,255,.55);
+  color:#766747!important;
+  font-size:11px!important;
+  letter-spacing:.35px;
+}
+.event-panel .thin-line{
+  width:min(100%,210px);
+  height:1px;
+  margin:0 auto 18px;
+  background:linear-gradient(90deg,transparent,#cbb995,transparent);
+}
+.event-address{
+  max-width:390px!important;
+  margin:0 auto!important;
+  padding:0 4px;
+  font-weight:500;
+  text-wrap:pretty;
+}
+.map-button{
+  min-height:46px;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:10px;
+  border-radius:1px;
+  box-shadow:0 8px 20px rgba(45,51,39,.11);
+}
+.map-button:focus-visible,
+.copy-button:focus-visible{outline:2px solid var(--gold);outline-offset:4px}
+.map-button.is-disabled{
+  opacity:.48;
+  cursor:not-allowed;
+  pointer-events:none;
+  box-shadow:none;
+}
+.countdown-title{font-weight:700}
+.countdown div{
+  border-radius:2px;
+  transition:transform .2s ease,box-shadow .2s ease;
+}
+.countdown b{font-variant-numeric:tabular-nums}
+.gift{
+  position:relative;
+  isolation:isolate;
+  overflow:hidden;
+}
+.gift:before{
+  content:"";
+  position:absolute;
+  z-index:-1;
+  top:90px;
+  left:50%;
+  width:min(78vw,560px);
+  aspect-ratio:1;
+  border:1px solid rgba(177,151,107,.10);
+  border-radius:50%;
+  transform:translateX(-50%);
+  box-shadow:0 0 0 18px rgba(177,151,107,.018),0 0 0 38px rgba(177,151,107,.014);
+  pointer-events:none;
+}
+.gift-heart{line-height:1}
+.gift-intro{max-width:510px;text-wrap:pretty}
+#bankList{width:100%;max-width:460px;margin:0 auto;display:grid;gap:14px}
+.bank-card{
+  width:100%;
+  position:relative;
+  isolation:isolate;
+  overflow:hidden;
+  border-radius:3px;
+  text-align:left;
+  box-shadow:0 16px 38px rgba(62,49,29,.065);
+  transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease;
+}
+.bank-card:before{
+  content:"";
+  position:absolute;
+  z-index:-1;
+  left:0;
+  top:0;
+  bottom:0;
+  width:3px;
+  background:linear-gradient(180deg,#d5c29d,#9f8354,#d5c29d);
+}
+.bank-card:after{pointer-events:none}
+.bank-heading{gap:12px;min-height:22px;padding-right:35px}
+.bank-heading strong{color:#4d5041}
+.bank-heading span{white-space:nowrap}
+.account-number{
+  display:block;
+  width:100%;
+  font-family:var(--sans);
+  font-size:clamp(20px,3.2vw,26px);
+  font-weight:600;
+  letter-spacing:.045em;
+  font-variant-numeric:tabular-nums;
+  overflow-wrap:anywhere;
+  word-break:normal;
+}
+.account-owner{font-size:11px;color:#777365}
+.copy-button{
+  min-height:42px;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  border:1px solid var(--olive);
+  border-radius:1px;
+  transition:background .2s ease,color .2s ease,border-color .2s ease,transform .2s ease;
+}
+.copy-button:active{transform:translateY(1px)}
+.copy-button.is-copied{
+  background:#69745b;
+  border-color:#69745b;
+  color:#fff;
+}
+.gift-thanks{max-width:510px;margin-left:auto;margin-right:auto;line-height:1.75;text-wrap:pretty}
+@media(hover:hover){
+  .bank-card:hover{transform:translateY(-3px);box-shadow:0 22px 44px rgba(62,49,29,.10);border-color:#cbb58b}
+  .countdown div:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(59,49,31,.07)}
+}
+@media(max-width:480px){
+  .announcement:before,.announcement:after{width:130px;height:130px}
+  .event-panel{padding:34px 19px 32px}
+  .event-time{max-width:100%;font-size:10px!important;line-height:1.5!important}
+  .map-button{width:100%;padding:12px 10px;font-size:9px;letter-spacing:.8px}
+  .countdown{gap:7px}
+  .countdown div{min-width:0;flex:1 1 0;max-width:76px;padding:11px 3px}
+  #bankList{gap:11px}
+  .bank-card{padding:22px 19px}
+  .bank-heading{padding-right:28px}
+  .bank-heading strong{font-size:11px;letter-spacing:1.3px}
+  .bank-heading span{font-size:8px;letter-spacing:1px}
+  .account-number{font-size:clamp(19px,5.8vw,24px);letter-spacing:.025em}
+  .copy-button{width:100%;margin-top:13px}
+}
+@media(prefers-reduced-motion:reduce){
+  .bank-card,.countdown div,.copy-button{transition:none!important}
+}

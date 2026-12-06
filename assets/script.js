@@ -1,3 +1,4 @@
+
 /* =========================================================
    UNDANGAN DIGITAL — SCRIPT UTAMA
    Seluruh konten personal diambil dari config.js.
@@ -8,39 +9,58 @@
   const rawData = window.INVITATION && typeof window.INVITATION === 'object'
     ? window.INVITATION
     : {};
+
   const clean = (value) => value == null ? '' : String(value).trim();
   const groomName = clean(rawData.groomName || rawData.groomFullName);
   const brideName = clean(rawData.brideName || rawData.brideFullName);
+
   const data = {
     ...rawData,
     groomName,
     brideName,
     groomFullName: clean(rawData.groomFullName) || groomName,
     brideFullName: clean(rawData.brideFullName) || brideName,
-    addressLines: Array.isArray(rawData.addressLines) ? rawData.addressLines.map(clean).filter(Boolean) : [],
-    bankAccounts: Array.isArray(rawData.bankAccounts) ? rawData.bankAccounts : []
+    addressLines: Array.isArray(rawData.addressLines)
+      ? rawData.addressLines.map(clean).filter(Boolean)
+      : [],
+    bankAccounts: Array.isArray(rawData.bankAccounts)
+      ? rawData.bankAccounts
+      : []
   };
+
   const $ = (id) => document.getElementById(id);
-  const coupleNames = [data.groomName, data.brideName].filter(Boolean).join(' & ');
-  const pageTitle = [coupleNames, clean(data.pageTitleSuffix) || 'Wedding Announcement']
-    .filter(Boolean).join(' — ');
+  const coupleNames = [data.groomName, data.brideName]
+    .filter(Boolean).join(' & ');
+
+  const pageTitle = [
+    coupleNames,
+    clean(data.pageTitleSuffix) || 'Wedding Announcement'
+  ].filter(Boolean).join(' — ');
+
   const pageDescription = clean(data.pageDescription) ||
     `Informasi pernikahan ${coupleNames}${data.eventDate ? ` pada ${clean(data.eventDate)}` : ''}.`;
 
   if (pageTitle) document.title = pageTitle;
+
   const setMeta = (selector, attribute, value) => {
     const element = document.head.querySelector(selector);
-    if (element && value) element.setAttribute(attribute, value);
+    if (element && value) {
+      element.setAttribute(attribute, value);
+    }
   };
+
   setMeta('meta[name="description"]', 'content', pageDescription);
   setMeta('meta[property="og:title"]', 'content', pageTitle);
   setMeta('meta[property="og:description"]', 'content', pageDescription);
   setMeta('meta[name="twitter:title"]', 'content', pageTitle);
   setMeta('meta[name="twitter:description"]', 'content', pageDescription);
 
-  const initials = (name) => Array.from(clean(name))[0]?.toLocaleUpperCase('id-ID') || 'N';
+  const initials = (name) =>
+    Array.from(clean(name))[0]?.toLocaleUpperCase('id-ID') || 'N';
+
   const fitName = (element, value) => {
     if (!element) return;
+
     element.textContent = clean(value);
     element.classList.toggle('name-long', clean(value).length > 17);
     element.title = clean(value);
@@ -48,39 +68,81 @@
 
   const setText = (id, value) => {
     const element = $(id);
-    if (element) element.textContent = value == null ? '' : String(value);
+    if (element) {
+      element.textContent = value == null ? '' : String(value);
+    }
   };
 
   const makeElement = (tag, className, text) => {
     const element = document.createElement(tag);
+
     if (className) element.className = className;
     if (text != null) element.textContent = String(text);
+
     return element;
   };
 
-  // Identitas dan teks undangan
-  setText('openingTitle', data.openingTitle || 'THE WEDDING ANNOUNCEMENT');
+  // IDENTITAS DAN TEKS UNDANGAN
+
+  setText(
+    'openingTitle',
+    data.openingTitle || 'THE WEDDING ANNOUNCEMENT'
+  );
+
   fitName($('coverGroom'), data.groomName);
   fitName($('coverBride'), data.brideName);
+
   setText('coverDate', data.eventDateShort);
+
   fitName($('heroGroom'), data.groomName);
   fitName($('heroBride'), data.brideName);
-  setText('heroDate', [data.eventDay, data.eventDate].filter(Boolean).join(', ').toUpperCase());
+
+  setText(
+    'heroDate',
+    [data.eventDay, data.eventDate]
+      .filter(Boolean)
+      .join(', ')
+      .toUpperCase()
+  );
+
   fitName($('brideFullName'), data.brideFullName);
   fitName($('groomFullName'), data.groomFullName);
+
   setText('brideParents', data.brideParents);
   setText('groomParents', data.groomParents);
-  setText('eventType', (data.eventType || 'Akad Nikah').toUpperCase());
-  setText('eventDate', [data.eventDay, data.eventDate].filter(Boolean).join(', '));
-  setText('eventTime', data.eventTime);
-  setText('eventAddress', (data.addressLines || []).join('\n'));
-  setText('announcementText', data.announcementText);
-  setText('quote', data.quote ? `“${data.quote}”` : '');
-  setText('quoteReference', data.quoteReference);
-  setText('footerNames', [data.groomName, data.brideName].filter(Boolean).join(' & ') + (data.eventDate ? ` · ${data.eventDate}` : ''));
 
-  // Monogram mengikuti inisial nama, bukan teks yang dikunci di HTML/CSS.
+  setText(
+    'eventType',
+    (data.eventType || 'Akad Nikah').toUpperCase()
+  );
+
+  setText(
+    'eventDate',
+    [data.eventDay, data.eventDate]
+      .filter(Boolean)
+      .join(', ')
+  );
+
+  setText('eventTime', data.eventTime);
+  setText('eventAddress', data.addressLines.join('\n'));
+  setText('announcementText', data.announcementText);
+
+  setText(
+    'quote',
+    data.quote ? `“${data.quote}”` : ''
+  );
+
+  setText('quoteReference', data.quoteReference);
+
+  setText(
+    'footerNames',
+    coupleNames + (data.eventDate ? ` · ${data.eventDate}` : '')
+  );
+
+  // MONOGRAM DINAMIS
+
   const monogram = $('monogram');
+
   if (monogram) {
     monogram.replaceChildren(
       document.createTextNode(initials(data.groomName)),
@@ -89,108 +151,288 @@
     );
   }
 
-  // Signature dibuat menggunakan DOM API agar nama aman dan dinamis.
+  // SIGNATURE DINAMIS
+
   const signature = $('signature');
+
   if (signature) {
     signature.replaceChildren();
+
     signature.append(
-      makeElement('span', `signature-name${data.groomName.length > 17 ? ' name-long' : ''}`, data.groomName),
+      makeElement(
+        'span',
+        `signature-name${data.groomName.length > 17 ? ' name-long' : ''}`,
+        data.groomName
+      ),
       makeElement('span', 'signature-ampersand', '&'),
-      makeElement('span', `signature-name${data.brideName.length > 17 ? ' name-long' : ''}`, data.brideName)
+      makeElement(
+        'span',
+        `signature-name${data.brideName.length > 17 ? ' name-long' : ''}`,
+        data.brideName
+      )
     );
   }
 
-  // Tautan lokasi hanya menerima URL HTTP/HTTPS yang valid.
+  // GOOGLE MAPS
+
   const mapsLink = $('mapsLink');
+
   if (mapsLink) {
     try {
-      const mapsUrl = new URL(data.mapsUrl || '#', window.location.href);
-      if (['http:', 'https:'].includes(mapsUrl.protocol)) mapsLink.href = mapsUrl.href;
-      else mapsLink.removeAttribute('href');
+      const mapsUrl = new URL(
+        data.mapsUrl || '',
+        window.location.href
+      );
+
+      if (
+        ['http:', 'https:'].includes(mapsUrl.protocol) &&
+        data.mapsUrl
+      ) {
+        mapsLink.href = mapsUrl.href;
+        mapsLink.target = '_blank';
+        mapsLink.rel = 'noopener noreferrer';
+        mapsLink.removeAttribute('aria-disabled');
+        mapsLink.removeAttribute('tabindex');
+        mapsLink.classList.remove('is-disabled');
+
+        mapsLink.setAttribute(
+          'aria-label',
+          'Buka lokasi acara di Google Maps'
+        );
+      } else {
+        mapsLink.removeAttribute('href');
+        mapsLink.setAttribute('aria-disabled', 'true');
+        mapsLink.setAttribute('tabindex', '-1');
+        mapsLink.classList.add('is-disabled');
+      }
     } catch (_) {
       mapsLink.removeAttribute('href');
+      mapsLink.setAttribute('aria-disabled', 'true');
+      mapsLink.setAttribute('tabindex', '-1');
+      mapsLink.classList.add('is-disabled');
     }
   }
 
-  // Wedding gift: seluruh isi kartu dimasukkan sebagai text, bukan HTML mentah.
+  // WEDDING GIFT
+
   const bankList = $('bankList');
+
   if (bankList) {
     bankList.replaceChildren();
-    (Array.isArray(data.bankAccounts) ? data.bankAccounts : [])
-      .filter((account) => account && account.bank && account.number && account.number !== '0000000000')
+
+    data.bankAccounts
+      .filter((account) =>
+        account &&
+        account.bank &&
+        account.number &&
+        account.number !== '0000000000'
+      )
       .forEach((account) => {
         const card = makeElement('article', 'bank-card');
         const heading = makeElement('div', 'bank-heading');
+
         heading.append(
           makeElement('strong', '', account.bank),
           makeElement('span', '', 'WEDDING GIFT')
         );
-        const number = makeElement('div', 'account-number', account.number);
-        const owner = makeElement('div', 'account-owner', `a.n. ${account.owner || ''}`);
-        const copyButton = makeElement('button', 'copy-button', 'Salin nomor rekening');
+
+        const number = makeElement(
+          'div',
+          'account-number',
+          account.number
+        );
+
+        const owner = makeElement(
+          'div',
+          'account-owner',
+          `a.n. ${account.owner || ''}`
+        );
+
+        const copyButton = makeElement(
+          'button',
+          'copy-button',
+          'Salin nomor rekening'
+        );
+
         copyButton.type = 'button';
-        copyButton.addEventListener('click', () => copyAccountNumber(account.number));
-        card.append(heading, number, owner, copyButton);
+
+        copyButton.setAttribute(
+          'aria-label',
+          `Salin nomor rekening ${account.bank}`
+        );
+
+        copyButton.addEventListener('click', () =>
+          copyAccountNumber(account.number, copyButton)
+        );
+
+        card.append(
+          heading,
+          number,
+          owner,
+          copyButton
+        );
+
         bankList.append(card);
       });
   }
 
-  // Notifikasi singkat
+  // NOTIFIKASI
+
   let toastTimer;
+
   function toast(message) {
     const toastElement = $('toast');
+
     if (!toastElement) return;
+
     toastElement.textContent = message;
     toastElement.classList.add('show');
+
     window.clearTimeout(toastTimer);
-    toastTimer = window.setTimeout(() => toastElement.classList.remove('show'), 2600);
+
+    toastTimer = window.setTimeout(() => {
+      toastElement.classList.remove('show');
+    }, 2600);
   }
 
-  async function copyAccountNumber(number) {
+  // SALIN NOMOR REKENING
+
+  async function copyAccountNumber(number, button) {
+    let copied = false;
+
     try {
       if (navigator.clipboard && window.isSecureContext) {
         await navigator.clipboard.writeText(String(number));
-        toast('Nomor rekening berhasil disalin.');
-        return;
+        copied = true;
+      } else {
+        throw new Error('Clipboard API tidak tersedia');
       }
-      throw new Error('Clipboard API tidak tersedia');
     } catch (_) {
-      // Fallback agar tetap dapat digunakan pada browser yang membatasi Clipboard API.
       const temporaryInput = makeElement('textarea');
+
       temporaryInput.value = String(number);
       temporaryInput.setAttribute('readonly', '');
+      temporaryInput.setAttribute('aria-hidden', 'true');
+
       temporaryInput.style.position = 'fixed';
+      temporaryInput.style.left = '-9999px';
       temporaryInput.style.opacity = '0';
+
       document.body.append(temporaryInput);
       temporaryInput.select();
-      const copied = document.execCommand('copy');
+
+      try {
+        copied = document.execCommand('copy');
+      } catch (_) {
+        copied = false;
+      }
+
       temporaryInput.remove();
-      toast(copied ? 'Nomor rekening berhasil disalin.' : `Nomor rekening: ${number}`);
     }
+
+    if (button) {
+      const originalLabel =
+        button.dataset.originalLabel || button.textContent;
+
+      button.dataset.originalLabel = originalLabel;
+
+      button.textContent = copied
+        ? 'Tersalin ✓'
+        : 'Salin kembali';
+
+      button.classList.toggle('is-copied', copied);
+
+      button.setAttribute(
+        'aria-label',
+        copied
+          ? 'Nomor rekening berhasil disalin'
+          : 'Gagal menyalin nomor rekening'
+      );
+
+      window.setTimeout(() => {
+        button.textContent = originalLabel;
+        button.classList.remove('is-copied');
+
+        const bankName = button
+          .closest('.bank-card')
+          ?.querySelector('.bank-heading strong')
+          ?.textContent || '';
+
+        button.setAttribute(
+          'aria-label',
+          `Salin nomor rekening ${bankName}`.trim()
+        );
+      }, 2200);
+    }
+
+    toast(
+      copied
+        ? 'Nomor rekening berhasil disalin.'
+        : `Gagal menyalin. Nomor rekening: ${number}`
+    );
   }
 
-  // Nama tamu dari parameter URL: ?to=Nama%20Tamu
-  const guestName = new URLSearchParams(window.location.search).get('to');
-  if (guestName && guestName.trim()) setText('guestName', guestName.trim().slice(0, 120));
+  // PERSONALISASI NAMA TAMU
 
-  // Teks alternatif foto mengikuti nama yang tercantum di konfigurasi.
-  const bridePhoto = document.querySelector('.person img[src*="bride"]');
-  const groomPhoto = document.querySelector('.person img[src*="groom"]');
-  const couplePhoto = document.querySelector('.main-photo img');
-  if (bridePhoto) bridePhoto.alt = `Foto ${data.brideFullName}`;
-  if (groomPhoto) groomPhoto.alt = `Foto ${data.groomFullName}`;
-  if (couplePhoto) couplePhoto.alt = `Foto ${coupleNames}`;
+  const guestName = new URLSearchParams(
+    window.location.search
+  ).get('to');
 
-  // Musik hanya diputar setelah interaksi pengguna, sesuai aturan autoplay browser.
+  if (guestName && guestName.trim()) {
+    setText(
+      'guestName',
+      guestName.trim().slice(0, 120)
+    );
+  }
+
+  // ALT FOTO OTOMATIS
+
+  const bridePhoto = document.querySelector(
+    '.person img[src*="bride"]'
+  );
+
+  const groomPhoto = document.querySelector(
+    '.person img[src*="groom"]'
+  );
+
+  const couplePhoto = document.querySelector(
+    '.main-photo img'
+  );
+
+  if (bridePhoto) {
+    bridePhoto.alt = `Foto ${data.brideFullName}`;
+  }
+
+  if (groomPhoto) {
+    groomPhoto.alt = `Foto ${data.groomFullName}`;
+  }
+
+  if (couplePhoto) {
+    couplePhoto.alt = `Foto ${coupleNames}`;
+  }
+
+  // MUSIK
+
   const audio = $('music');
   const musicButton = $('musicButton');
+
   let isMusicPlaying = false;
 
   function updateMusicButton() {
     if (!musicButton) return;
+
     const label = musicButton.querySelector('span');
-    if (label) label.textContent = isMusicPlaying ? 'Musik menyala' : 'Putar musik';
-    musicButton.setAttribute('aria-pressed', String(isMusicPlaying));
+
+    if (label) {
+      label.textContent = isMusicPlaying
+        ? 'Musik menyala'
+        : 'Putar musik';
+    }
+
+    musicButton.setAttribute(
+      'aria-pressed',
+      String(isMusicPlaying)
+    );
   }
 
   async function playMusic() {
@@ -198,8 +440,10 @@
       toast('Tambahkan file musik berizin ke assets/music.mp3.');
       return;
     }
+
     try {
       await audio.play();
+
       isMusicPlaying = true;
       updateMusicButton();
     } catch (_) {
@@ -207,19 +451,29 @@
     }
   }
 
+  // TOMBOL BUKA UNDANGAN
+
   const openButton = $('openButton');
+
   if (openButton) {
     openButton.addEventListener('click', () => {
       const opening = $('opening');
-      if (opening) opening.classList.add('closed');
+
+      if (opening) {
+        opening.classList.add('closed');
+      }
+
       playMusic();
     });
   }
+
+  // TOMBOL MUSIK
 
   if (musicButton) {
     musicButton.addEventListener('click', async () => {
       if (isMusicPlaying && audio) {
         audio.pause();
+
         isMusicPlaying = false;
         updateMusicButton();
       } else {
@@ -233,6 +487,7 @@
       isMusicPlaying = false;
       updateMusicButton();
     });
+
     audio.addEventListener('pause', () => {
       if (!audio.ended) {
         isMusicPlaying = false;
@@ -241,25 +496,47 @@
     });
   }
 
-  // Countdown dengan validasi tanggal dan pembaruan setiap detik.
-  const countdownIds = ['days', 'hours', 'minutes', 'seconds'];
-  const eventTimestamp = Date.parse(data.eventDateISO || '');
+  // COUNTDOWN
+
+  const countdownIds = [
+    'days',
+    'hours',
+    'minutes',
+    'seconds'
+  ];
+
+  const eventTimestamp = Date.parse(
+    data.eventDateISO || ''
+  );
 
   function updateCountdown() {
     if (!Number.isFinite(eventTimestamp)) {
       countdownIds.forEach((id) => setText(id, '--'));
       return;
     }
-    const remaining = Math.max(0, eventTimestamp - Date.now());
+
+    const remaining = Math.max(
+      0,
+      eventTimestamp - Date.now()
+    );
+
     const values = [
       Math.floor(remaining / 86400000),
       Math.floor(remaining / 3600000) % 24,
       Math.floor(remaining / 60000) % 60,
       Math.floor(remaining / 1000) % 60
     ];
-    countdownIds.forEach((id, index) => setText(id, String(values[index]).padStart(2, '0')));
+
+    countdownIds.forEach((id, index) => {
+      setText(
+        id,
+        String(values[index]).padStart(2, '0')
+      );
+    });
   }
 
   updateCountdown();
+
   window.setInterval(updateCountdown, 1000);
+
 })();

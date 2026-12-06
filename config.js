@@ -3,11 +3,13 @@
   Untuk mengubah data di kemudian hari, edit file config.js ini.
 */
 window.INVITATION = {
-  // Identitas pasangan
+  // Identitas pasangan — ubah bagian ini untuk setiap pasangan.
   groomName: "FACHRI MUHAMMAD",
   brideName: "SYAHRIFAH",
   groomFullName: "FACHRI MUHAMMAD",
   brideFullName: "SYAHRIFAH",
+  pageTitleSuffix: "Wedding Announcement",
+  pageDescription: "", // Kosongkan agar deskripsi dibuat otomatis dari nama dan tanggal acara.
 
   // Nama orang tua belum diberikan, jadi tidak ditampilkan.
   groomParents: "",

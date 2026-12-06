@@ -893,3 +893,160 @@ footer{
   .countdown span{font-size:6px}
   .bank-card{padding:19px 16px}
 }
+
+/* =========================================================
+   TAHAP 5 — RESPONSIVE QA: MOBILE, FOLDABLE, TABLET & DESKTOP
+   Lapisan akhir untuk mencegah overflow dan menjaga area sentuh.
+   ========================================================= */
+html{
+  width:100%;
+  max-width:100%;
+  overflow-x:clip;
+  -webkit-text-size-adjust:100%;
+  text-size-adjust:100%;
+}
+body{
+  width:100%;
+  max-width:100%;
+  min-width:0;
+  overflow-x:clip;
+}
+main,
+section,
+header,
+footer,
+figure,
+article,
+.event-panel,
+.opening-content{
+  min-width:0;
+}
+img,
+svg,
+video,
+canvas{
+  max-width:100%;
+}
+button,
+a{
+  touch-action:manipulation;
+}
+button:focus-visible,
+a:focus-visible{
+  outline:2px solid var(--gold);
+  outline-offset:4px;
+}
+
+/* Ponsel kecil dan ponsel lipat saat layar depan digunakan */
+@media(max-width:480px){
+  .opening{
+    padding: max(12px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom));
+    overflow-y:auto;
+    overscroll-behavior:contain;
+  }
+  .opening-content{
+    width:100%;
+    min-height:min(680px,calc(100svh - 24px));
+    padding:clamp(28px,7vh,48px) 20px clamp(24px,6vh,38px);
+  }
+  .opening h1{
+    max-width:100%;
+    font-size:clamp(36px,10vw,52px);
+    overflow-wrap:anywhere;
+  }
+  .opening h1 span{overflow-wrap:anywhere}
+  .open-button,
+  .music-button,
+  .map-button,
+  .copy-button{
+    min-height:44px;
+  }
+  .navigation{
+    height:60px;
+    padding-left:max(16px,env(safe-area-inset-left));
+    padding-right:max(16px,env(safe-area-inset-right));
+  }
+  .monogram{font-size:24px}
+  .music-button{padding:10px 14px}
+  .section{padding-left:16px;padding-right:16px}
+  .main-photo{width:100%;}
+  .names{
+    width:100%;
+    max-width:100%;
+    align-items:center;
+    column-gap:5px;
+    row-gap:0;
+    overflow-wrap:anywhere;
+  }
+  .names span{min-width:0;max-width:calc(50% - 18px);overflow-wrap:anywhere}
+  .names em{flex:0 0 auto}
+  .people{grid-template-columns:minmax(0,1fr) 18px minmax(0,1fr)}
+  .person{min-width:0}
+  .portrait{width:100%;}
+  .person h3,
+  .person p{overflow-wrap:anywhere}
+  .event-panel{width:100%;}
+  .event-address{white-space:normal;overflow-wrap:anywhere}
+  .countdown{width:100%;justify-content:center}
+  .countdown div{flex:1 1 0;min-width:0;max-width:76px}
+  .gallery-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .gallery-grid figure{min-width:0;width:100%;}
+  .bank-card{width:100%;}
+  .account-number{font-size:clamp(20px,6.2vw,28px);letter-spacing:.5px;overflow-wrap:anywhere}
+  .signature{column-gap:7px;overflow-wrap:anywhere}
+  .toast{
+    width:max-content;
+    max-width:calc(100vw - 28px);
+    white-space:normal;
+    text-align:center;
+    line-height:1.5;
+    bottom:max(16px,env(safe-area-inset-bottom));
+  }
+}
+
+/* Foldable terbuka dan tablet portrait */
+@media(min-width:481px) and (max-width:900px){
+  .navigation{padding-left:clamp(22px,5vw,44px);padding-right:clamp(22px,5vw,44px)}
+  .section{padding-left:clamp(24px,5vw,48px);padding-right:clamp(24px,5vw,48px)}
+  .hero{max-width:900px}
+  .main-photo{width:min(100%,560px);height:clamp(390px,66vw,590px)}
+  .people{max-width:720px;column-gap:clamp(16px,3vw,28px)}
+  .portrait{height:clamp(240px,38vw,340px)}
+  .person h3{font-size:clamp(21px,3.4vw,29px)}
+  .event-panel{width:min(100%,620px)}
+  .gallery-grid{max-width:760px}
+}
+
+/* Tablet landscape dan laptop kecil */
+@media(min-width:701px) and (max-width:1100px){
+  .section{padding-left:clamp(28px,5vw,56px);padding-right:clamp(28px,5vw,56px)}
+  .hero{max-width:960px}
+  .people{max-width:760px;column-gap:clamp(22px,4vw,36px)}
+  .event-panel{max-width:620px}
+  .gallery-grid{max-width:800px}
+}
+
+/* Desktop lebar: batasi lebar baca agar komposisi tidak melebar */
+@media(min-width:1440px){
+  .navigation{padding-left:max(calc((100% - 1120px)/2),48px);padding-right:max(calc((100% - 1120px)/2),48px)}
+  .hero{max-width:1120px}
+  .section{padding-top:clamp(100px,7vw,124px);padding-bottom:clamp(100px,7vw,124px)}
+  .people{max-width:840px}
+  .gallery-grid{max-width:900px}
+}
+
+/* Layar landscape yang pendek, termasuk ponsel saat diputar */
+@media(max-height:620px) and (orientation:landscape){
+  .opening{align-items:start;overflow-y:auto;padding-top:12px;padding-bottom:12px}
+  .opening-content{min-height:0;padding:24px 28px}
+  .opening .ornament{margin:12px 0}
+  .opening-date{margin:16px 0 20px}
+  .open-button{margin:14px 0 8px}
+  .opening-note{margin-top:8px}
+  .navigation{position:sticky}
+}
+
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*:before,*:after{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important}
+}

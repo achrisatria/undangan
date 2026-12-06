@@ -5,12 +5,46 @@
 (() => {
   'use strict';
 
-  const data = window.INVITATION || {};
+  const rawData = window.INVITATION && typeof window.INVITATION === 'object'
+    ? window.INVITATION
+    : {};
+  const clean = (value) => value == null ? '' : String(value).trim();
+  const groomName = clean(rawData.groomName || rawData.groomFullName);
+  const brideName = clean(rawData.brideName || rawData.brideFullName);
+  const data = {
+    ...rawData,
+    groomName,
+    brideName,
+    groomFullName: clean(rawData.groomFullName) || groomName,
+    brideFullName: clean(rawData.brideFullName) || brideName,
+    addressLines: Array.isArray(rawData.addressLines) ? rawData.addressLines.map(clean).filter(Boolean) : [],
+    bankAccounts: Array.isArray(rawData.bankAccounts) ? rawData.bankAccounts : []
+  };
   const $ = (id) => document.getElementById(id);
+  const coupleNames = [data.groomName, data.brideName].filter(Boolean).join(' & ');
+  const pageTitle = [coupleNames, clean(data.pageTitleSuffix) || 'Wedding Announcement']
+    .filter(Boolean).join(' — ');
+  const pageDescription = clean(data.pageDescription) ||
+    `Informasi pernikahan ${coupleNames}${data.eventDate ? ` pada ${clean(data.eventDate)}` : ''}.`;
 
-  if (data.groomName || data.brideName) {
-    document.title = `${data.groomName || ''} & ${data.brideName || ''} — Wedding Announcement`;
-  }
+  if (pageTitle) document.title = pageTitle;
+  const setMeta = (selector, attribute, value) => {
+    const element = document.head.querySelector(selector);
+    if (element && value) element.setAttribute(attribute, value);
+  };
+  setMeta('meta[name="description"]', 'content', pageDescription);
+  setMeta('meta[property="og:title"]', 'content', pageTitle);
+  setMeta('meta[property="og:description"]', 'content', pageDescription);
+  setMeta('meta[name="twitter:title"]', 'content', pageTitle);
+  setMeta('meta[name="twitter:description"]', 'content', pageDescription);
+
+  const initials = (name) => Array.from(clean(name))[0]?.toLocaleUpperCase('id-ID') || 'N';
+  const fitName = (element, value) => {
+    if (!element) return;
+    element.textContent = clean(value);
+    element.classList.toggle('name-long', clean(value).length > 17);
+    element.title = clean(value);
+  };
 
   const setText = (id, value) => {
     const element = $(id);
@@ -26,14 +60,14 @@
 
   // Identitas dan teks undangan
   setText('openingTitle', data.openingTitle || 'THE WEDDING ANNOUNCEMENT');
-  setText('coverGroom', data.groomName);
-  setText('coverBride', data.brideName);
+  fitName($('coverGroom'), data.groomName);
+  fitName($('coverBride'), data.brideName);
   setText('coverDate', data.eventDateShort);
-  setText('heroGroom', data.groomName);
-  setText('heroBride', data.brideName);
+  fitName($('heroGroom'), data.groomName);
+  fitName($('heroBride'), data.brideName);
   setText('heroDate', [data.eventDay, data.eventDate].filter(Boolean).join(', ').toUpperCase());
-  setText('brideFullName', data.brideFullName || data.brideName);
-  setText('groomFullName', data.groomFullName || data.groomName);
+  fitName($('brideFullName'), data.brideFullName);
+  fitName($('groomFullName'), data.groomFullName);
   setText('brideParents', data.brideParents);
   setText('groomParents', data.groomParents);
   setText('eventType', (data.eventType || 'Akad Nikah').toUpperCase());
@@ -49,9 +83,9 @@
   const monogram = $('monogram');
   if (monogram) {
     monogram.replaceChildren(
-      document.createTextNode((data.groomName || 'N').trim().charAt(0).toUpperCase()),
+      document.createTextNode(initials(data.groomName)),
       makeElement('span', '', '&'),
-      document.createTextNode((data.brideName || 'N').trim().charAt(0).toUpperCase())
+      document.createTextNode(initials(data.brideName))
     );
   }
 
@@ -60,9 +94,9 @@
   if (signature) {
     signature.replaceChildren();
     signature.append(
-      makeElement('span', 'signature-name', data.groomName || ''),
+      makeElement('span', `signature-name${data.groomName.length > 17 ? ' name-long' : ''}`, data.groomName),
       makeElement('span', 'signature-ampersand', '&'),
-      makeElement('span', 'signature-name', data.brideName || '')
+      makeElement('span', `signature-name${data.brideName.length > 17 ? ' name-long' : ''}`, data.brideName)
     );
   }
 
@@ -137,7 +171,15 @@
 
   // Nama tamu dari parameter URL: ?to=Nama%20Tamu
   const guestName = new URLSearchParams(window.location.search).get('to');
-  if (guestName && guestName.trim()) setText('guestName', guestName.trim());
+  if (guestName && guestName.trim()) setText('guestName', guestName.trim().slice(0, 120));
+
+  // Teks alternatif foto mengikuti nama yang tercantum di konfigurasi.
+  const bridePhoto = document.querySelector('.person img[src*="bride"]');
+  const groomPhoto = document.querySelector('.person img[src*="groom"]');
+  const couplePhoto = document.querySelector('.main-photo img');
+  if (bridePhoto) bridePhoto.alt = `Foto ${data.brideFullName}`;
+  if (groomPhoto) groomPhoto.alt = `Foto ${data.groomFullName}`;
+  if (couplePhoto) couplePhoto.alt = `Foto ${coupleNames}`;
 
   // Musik hanya diputar setelah interaksi pengguna, sesuai aturan autoplay browser.
   const audio = $('music');

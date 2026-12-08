@@ -465,59 +465,28 @@ html{scroll-padding-top:68px}body{background:var(--me-bg)!important;color:var(--
 
 /* ===== END CONSOLIDATED: assets/design-polish.css ===== */
 
-
-/* ===== COVER BACKGROUND FIX: show uploaded cover image clearly ===== */
-.opening{
-  background:#e9e6dc!important;
-}
+/* ===== COVER IMAGE LAYER: visible photo with independent opacity and zoom ===== */
+.opening{position:relative!important;isolation:isolate!important;overflow:hidden!important;background:#e9e6dc!important}
 .opening-photo{
-  position:absolute!important;
-  inset:0!important;
-  z-index:0!important;
-  display:block!important;
-  width:100%!important;
-  height:100%!important;
-  min-height:0!important;
-  margin:0!important;
-  border-radius:0!important;
-  background-position:center center!important;
-  background-size:cover!important;
-  background-repeat:no-repeat!important;
-  opacity:1!important;
-  filter:none!important;
-  transform:none!important;
+  position:absolute!important;inset:0!important;z-index:0!important;
+  display:block!important;width:100%!important;height:100%!important;
+  min-height:0!important;margin:0!important;border:0!important;border-radius:0!important;
+  background-color:transparent!important;background-repeat:no-repeat!important;
+  background-position:center center!important;background-size:cover!important;
+  filter:none!important;transform:none!important;
 }
 .opening-shade{
-  display:block!important;
-  position:absolute!important;
-  inset:0!important;
-  z-index:1!important;
-  background:linear-gradient(
-    180deg,
-    rgba(247,245,239,.18) 0%,
-    rgba(247,245,239,.28) 48%,
-    rgba(247,245,239,.42) 100%
-  )!important;
+  position:absolute!important;inset:0!important;z-index:1!important;
+  background:rgba(247,245,239,.18)!important;
 }
 .opening-content{
-  position:relative!important;
-  z-index:2!important;
-  background:rgba(255,254,250,.84)!important;
-  border:1px solid rgba(222,217,204,.95)!important;
+  position:relative!important;z-index:2!important;
+  background:rgba(255,254,250,.66)!important;
+  border:1px solid rgba(222,217,204,.9)!important;
   box-shadow:0 16px 42px rgba(42,41,34,.10)!important;
-  backdrop-filter:blur(3px)!important;
-  -webkit-backdrop-filter:blur(3px)!important;
+  backdrop-filter:blur(2px)!important;-webkit-backdrop-filter:blur(2px)!important;
 }
 @media(max-width:700px){
-  .opening-photo{background-position:center center!important}
-  .opening-shade{
-    background:linear-gradient(
-      180deg,
-      rgba(247,245,239,.16) 0%,
-      rgba(247,245,239,.26) 50%,
-      rgba(247,245,239,.40) 100%
-    )!important;
-  }
-  .opening-content{background:rgba(255,254,250,.86)!important}
+  .opening-shade{background:rgba(247,245,239,.16)!important}
+  .opening-content{background:rgba(255,254,250,.68)!important}
 }
-

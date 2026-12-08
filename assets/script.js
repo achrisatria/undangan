@@ -412,8 +412,12 @@
     const coverOpacity = Number.isFinite(rawOpacity) ? Math.max(0, Math.min(100, rawOpacity)) : 100;
     const coverPosition = ['left','center','right'].includes(data.coverPhotoPosition)
       ? data.coverPhotoPosition : 'center';
+    const rawZoom = Number(data.coverPhotoZoom ?? 100);
+    const coverZoom = Number.isFinite(rawZoom) ? Math.max(100, Math.min(200, rawZoom)) : 100;
     coverLayer.style.setProperty('opacity', String(coverOpacity / 100), 'important');
     coverLayer.style.setProperty('background-position', `${coverPosition} center`, 'important');
+    coverLayer.style.setProperty('background-size', coverZoom === 100 ? 'cover' : `${coverZoom}% ${coverZoom}%`, 'important');
+    coverLayer.style.setProperty('transform', 'none', 'important');
   }
   const setPhoto = (selector, url) => {
     const img = document.querySelector(selector);

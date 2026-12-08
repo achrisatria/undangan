@@ -582,3 +582,33 @@ textarea:focus-visible {
 
 
 /* ===== END CONSOLIDATED: assets/premium-layout-finish.css ===== */
+
+/* ===== FIX: tighter name-and-ampersand spacing on invitation cover ===== */
+#opening .opening-content h1{
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:center!important;
+  justify-content:center!important;
+  gap:0!important;
+  line-height:1!important;
+  margin:0!important;
+}
+#opening .opening-content h1 > span{
+  display:block!important;
+  line-height:1.02!important;
+  margin:0!important;
+}
+#opening .opening-content h1 > i{
+  display:block!important;
+  font-size:.36em!important;
+  font-style:italic!important;
+  line-height:1!important;
+  margin:-1px 0 1px!important;
+  padding:0!important;
+}
+#opening .opening-content h1 > br{display:none!important}
+@media(max-width:420px){
+  #opening .opening-content h1{font-size:clamp(37px,10.5vw,48px)!important}
+  #opening .opening-content h1 > i{font-size:.34em!important}
+}
+

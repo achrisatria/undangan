@@ -547,45 +547,62 @@ html{scroll-padding-top:68px}body{background:var(--me-bg)!important;color:var(--
   -webkit-backdrop-filter:blur(2px)!important;
 }
 
-/* Keep the two names close, with a small centered ampersand between them. */
+/* Refined cover names: balanced breathing room and centered ampersand. */
 .opening-content h1{
   display:flex!important;
   flex-direction:column!important;
   align-items:center!important;
   justify-content:center!important;
-  gap:0!important;
+  gap:6px!important;
   width:100%!important;
   margin:0!important;
   padding:0!important;
-  font-size:clamp(40px,10vw,58px)!important;
-  line-height:1!important;
-  letter-spacing:.01em!important;
+  color:#292a25!important;
+  font-family:'Cormorant Garamond',Georgia,serif!important;
+  font-size:clamp(43px,10.8vw,60px)!important;
+  font-weight:500!important;
+  line-height:.96!important;
+  letter-spacing:.035em!important;
   text-align:center!important;
+  font-kerning:normal!important;
+  font-variant-ligatures:common-ligatures!important;
 }
 .opening-content h1 br{display:none!important}
 .opening-content h1 span{
   display:block!important;
   margin:0!important;
   padding:0!important;
-  line-height:1.02!important;
+  font-family:'Cormorant Garamond',Georgia,serif!important;
+  font-size:1em!important;
+  font-weight:500!important;
+  line-height:.98!important;
+  letter-spacing:.035em!important;
+  white-space:nowrap!important;
 }
 .opening-content h1 i{
   display:block!important;
   margin:0!important;
   padding:0!important;
-  font-size:.30em!important;
-  font-style:normal!important;
-  font-weight:400!important;
-  line-height:1!important;
-  letter-spacing:0!important;
   color:#806b3f!important;
+  font-family:'Cormorant Garamond',Georgia,serif!important;
+  font-size:.58em!important;
+  font-style:italic!important;
+  font-weight:500!important;
+  line-height:.9!important;
+  letter-spacing:0!important;
+  transform:translateY(1px);
 }
 @media(max-width:700px){
   .opening{padding:18px!important}
   .opening-content{
-    flex:0 1 600px!important;
+    flex:0 1 390px!important;
     width:min(100%,390px)!important;
     padding:38px 24px!important;
   }
-  .opening-content h1{font-size:clamp(39px,10.5vw,53px)!important}
+  .opening-content h1{
+    gap:6px!important;
+    font-size:clamp(42px,11vw,56px)!important;
+  }
+  .opening-content h1 span{font-size:1em!important}
+  .opening-content h1 i{font-size:.58em!important}
 }

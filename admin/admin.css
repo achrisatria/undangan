@@ -13,3 +13,6 @@
 .cover-controls input[type=range]{width:100%;accent-color:#56604c;cursor:pointer}
 .cover-controls select{width:100%;padding:10px 12px;border:1px solid #d9d6cd;border-radius:8px;background:#fff;color:#292a25;font:inherit}
 .cover-controls small{color:#69695f;line-height:1.5}
+
+.cover-controls .preview,.media-card .preview{overflow:hidden}
+#preview-coverPhoto img{width:100%;height:100%;object-fit:cover;transition:transform .12s ease,opacity .12s ease}

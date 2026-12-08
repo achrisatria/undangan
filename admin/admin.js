@@ -134,24 +134,38 @@
       <div class="cover-controls">
         <label for="coverPhotoOpacity">Opacity foto <output id="coverPhotoOpacityValue">100%</output></label>
         <input id="coverPhotoOpacity" type="range" min="0" max="100" step="1" value="${Math.max(0,Math.min(100,Number(current.coverPhotoOpacity ?? 100)))}">
-        <label for="coverPhotoPosition">Posisi foto</label>
+        <label for="coverPhotoPosition">Posisi horizontal foto</label>
         <select id="coverPhotoPosition">
-          <option value="left" ${current.coverPhotoPosition==='left'?'selected':''}>Rata kiri</option>
+          <option value="left" ${current.coverPhotoPosition==='left'?'selected':''}>Kiri</option>
           <option value="center" ${!current.coverPhotoPosition||current.coverPhotoPosition==='center'?'selected':''}>Tengah</option>
-          <option value="right" ${current.coverPhotoPosition==='right'?'selected':''}>Rata kanan</option>
+          <option value="right" ${current.coverPhotoPosition==='right'?'selected':''}>Kanan</option>
         </select>
-        <small>Pengaturan ini hanya berlaku untuk background halaman pembuka.</small>
+        <label for="coverPhotoZoom">Zoom foto <output id="coverPhotoZoomValue">${Math.max(100,Math.min(200,Number(current.coverPhotoZoom ?? 100)))}%</output></label>
+        <input id="coverPhotoZoom" type="range" min="100" max="200" step="1" value="${Math.max(100,Math.min(200,Number(current.coverPhotoZoom ?? 100)))}">
+        <small>Atur opacity, posisi, dan zoom. Semua pengaturan hanya memengaruhi background halaman pembuka.</small>
       </div>`:''}</div></article>`).join('');
     $('photoFields').querySelectorAll('[data-photo]').forEach(input=>input.onchange=async()=>{try{const key=input.dataset.photo;const url=await upload(input.files[0],key);set('url-'+key,url);$('preview-'+key).innerHTML=`<img src="${esc(url)}" alt="Preview">`;status('photoStatus','Upload berhasil. Klik Simpan semua foto untuk menerapkan.');}catch(e){status('photoStatus',e.message,true);}});
     const opacity=$('coverPhotoOpacity');
     const opacityValue=$('coverPhotoOpacityValue');
-    if(opacity&&opacityValue)opacity.oninput=()=>{opacityValue.textContent=opacity.value+'%';const img=$('preview-coverPhoto')?.querySelector('img');if(img)img.style.opacity=String(Number(opacity.value)/100);};
+    if(opacity&&opacityValue)opacity.oninput=()=>{
+      opacityValue.textContent=opacity.value+'%';
+      const img=$('preview-coverPhoto')?.querySelector('img');
+      if(img)img.style.opacity=String(Number(opacity.value)/100);
+    };
+    const zoom=$('coverPhotoZoom');
+    const zoomValue=$('coverPhotoZoomValue');
+    if(zoom&&zoomValue)zoom.oninput=()=>{
+      zoomValue.textContent=zoom.value+'%';
+      const img=$('preview-coverPhoto')?.querySelector('img');
+      if(img)img.style.transform=`scale(${Number(zoom.value)/100})`;
+    };
   }
   $('savePhotos').onclick=()=>{
     const patch={};
     photoDefs.forEach(([k])=>patch[k]=val('url-'+k));
     patch.coverPhotoOpacity=Number($('coverPhotoOpacity')?.value??100);
     patch.coverPhotoPosition=$('coverPhotoPosition')?.value||'center';
+    patch.coverPhotoZoom=Number($('coverPhotoZoom')?.value??100);
     savePatch(patch,'photoStatus');
   };
   function renderGallery(){const arr=Array.isArray(current.galleryImages)?current.galleryImages:[];$('galleryEditor').innerHTML=arr.map((url,i)=>`<article class="gallery-item"><div class="preview">${url?`<img src="${esc(url)}" alt="Foto galeri ${i+1}">`:'<span>Belum ada foto</span>'}</div><div class="gallery-fields"><strong>Foto ${i+1}</strong><input type="file" accept="image/jpeg,image/png,image/webp" data-gallery-upload="${i}"><input class="url-field" data-gallery-url="${i}" value="${esc(url)}" placeholder="URL foto"><div class="inline-actions"><button class="btn btn-light" data-up="${i}" ${i===0?'disabled':''}>Naik</button><button class="btn btn-light" data-down="${i}" ${i===arr.length-1?'disabled':''}>Turun</button><button class="btn btn-danger" data-remove="${i}">Hapus</button></div></div></article>`).join('')||'<p class="muted">Belum ada foto galeri. Klik Tambah foto.</p>';

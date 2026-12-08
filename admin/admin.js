@@ -128,15 +128,38 @@
   document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.tab-panel').forEach(x=>x.hidden=x.id!=='tab-'+b.dataset.tab);});
   $('saveProfile').onclick=()=>savePatch(Object.fromEntries(['groomName','brideName','groomFullName','brideFullName','openingTitle','openingButton','quote','quoteReference','announcementText','pageDescription'].map(k=>[k,val(k)])),'profileStatus');
   $('saveEvent').onclick=()=>savePatch({eventDate:val('eventDate'),eventDateShort:val('eventDateShort'),eventDateISO:val('eventDateISO'),eventDay:val('eventDay'),eventTime:val('eventTime'),eventType:val('eventType'),addressLines:val('addressLines').split('\n').map(x=>x.trim()).filter(Boolean),mapsUrl:val('mapsUrl'),groomParents:val('groomParents'),brideParents:val('brideParents')},'eventStatus');
+  async function optimizeSectionBackground(file){
+    if(!file||!file.type.startsWith('image/'))return file;
+    try{
+      const bitmap=await createImageBitmap(file);
+      const maxSide=1600;
+      const scale=Math.min(1,maxSide/Math.max(bitmap.width,bitmap.height));
+      const width=Math.max(1,Math.round(bitmap.width*scale));
+      const height=Math.max(1,Math.round(bitmap.height*scale));
+      const canvas=document.createElement('canvas');
+      canvas.width=width;canvas.height=height;
+      const context=canvas.getContext('2d',{alpha:false});
+      context.drawImage(bitmap,0,0,width,height);
+      bitmap.close?.();
+      const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/webp',0.82));
+      if(!blob||blob.size>=file.size)return file;
+      return new File([blob],file.name.replace(/\.[^.]+$/,'')+'.webp',{type:'image/webp',lastModified:Date.now()});
+    }catch(error){
+      console.warn('Optimasi gambar dilewati:',error);
+      return file;
+    }
+  }
   async function upload(file,kind){
     if(!authorized)throw new Error('Akses admin tidak aktif. Masuk kembali.');
     if(!file)throw new Error('Pilih file terlebih dahulu.');
     if(file.size<=0||file.size>10*1024*1024)throw new Error('Ukuran file harus lebih dari 0 dan maksimal 10 MB.');
+    const isSectionBackground=kind.startsWith('section-bg-');
+    const uploadFile=isSectionBackground?await optimizeSectionBackground(file):file;
     const allowed=kind==='music'?['audio/mpeg','audio/ogg']:['image/jpeg','image/png','image/webp'];
-    if(!allowed.includes(file.type))throw new Error(kind==='music'?'Format musik harus MP3 atau OGG.':'Format foto harus JPG, PNG, atau WebP.');
-    const extension=({ 'image/jpeg':'jpg','image/png':'png','image/webp':'webp','audio/mpeg':'mp3','audio/ogg':'ogg'})[file.type];
+    if(!allowed.includes(uploadFile.type))throw new Error(kind==='music'?'Format musik harus MP3 atau OGG.':'Format foto harus JPG, PNG, atau WebP.');
+    const extension=({ 'image/jpeg':'jpg','image/png':'png','image/webp':'webp','audio/mpeg':'mp3','audio/ogg':'ogg'})[uploadFile.type];
     const path=`${invitationId}/${kind}-${Date.now()}-${Math.random().toString(36).slice(2,8)}.${extension}`;
-    const {error}=await client.storage.from('invitation-media').upload(path,file,{upsert:false,contentType:file.type});
+    const {error}=await client.storage.from('invitation-media').upload(path,uploadFile,{upsert:false,contentType:uploadFile.type});
     if(error)throw error;
     const url=client.storage.from('invitation-media').getPublicUrl(path).data.publicUrl;
     pendingUploads.push(url);

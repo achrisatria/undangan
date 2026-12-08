@@ -54,6 +54,14 @@
   setMeta('meta[property="og:description"]', 'content', pageDescription);
   setMeta('meta[name="twitter:title"]', 'content', pageTitle);
   setMeta('meta[name="twitter:description"]', 'content', pageDescription);
+  const socialImage = clean(data.ogImage) || 'assets/og-wedding.png';
+  try {
+    const absoluteSocialImage = new URL(socialImage, window.location.href).href;
+    setMeta('meta[property="og:image"]', 'content', absoluteSocialImage);
+    setMeta('meta[name="twitter:image"]', 'content', absoluteSocialImage);
+  } catch (_) {
+    console.warn('URL gambar preview sosial tidak valid.');
+  }
 
   const initials = (name) =>
     Array.from(clean(name))[0]?.toLocaleUpperCase('id-ID') || 'N';
@@ -397,7 +405,20 @@
   setPhoto('#couplePhoto', couplePhotoUrl);
   setPhoto('#bridePhoto', bridePhotoUrl);
   setPhoto('#groomPhoto', groomPhotoUrl);
-  if (data.musicUrl) { const source = document.querySelector('#music source'); if(source) source.src=data.musicUrl; const audio=document.getElementById('music'); if(audio) audio.load(); }
+  if (data.musicUrl) {
+    const source = document.querySelector('#music source');
+    const audioElement = document.getElementById('music');
+    if (source && audioElement) {
+      source.src = data.musicUrl;
+      const cleanUrl = String(data.musicUrl).split('?')[0].toLowerCase();
+      const mime = cleanUrl.endsWith('.ogg') ? 'audio/ogg'
+        : cleanUrl.endsWith('.wav') ? 'audio/wav'
+        : cleanUrl.endsWith('.mp3') ? 'audio/mpeg' : '';
+      if (mime) source.type = mime;
+      else source.removeAttribute('type');
+      audioElement.load();
+    }
+  }
   const galleryRoot = document.getElementById('weddingGallery');
   if (galleryRoot && Array.isArray(data.galleryImages) && data.galleryImages.length) {
     galleryRoot.replaceChildren();
@@ -521,21 +542,25 @@
     'seconds'
   ];
 
-  const eventTimestamp = Date.parse(
-    data.eventDateISO || ''
-  );
+  const eventTimestamp = data.eventDateISO ? Date.parse(data.eventDateISO) : NaN;
+  const countdownElement = $('countdown');
+  const countdownTitle = $('countdownTitle');
+  const countdownUnavailable = $('countdownUnavailable');
+  const eventTimeLabel = clean(data.eventTime).toLowerCase();
+  const timeIsUnconfirmed = !eventTimeLabel || /akan diinformasikan|belum ditentukan|menyusul/.test(eventTimeLabel);
+  const hasExactEventTime = Number.isFinite(eventTimestamp) &&
+    /T\d{2}:\d{2}/.test(String(data.eventDateISO)) && !timeIsUnconfirmed;
+
+  if (!hasExactEventTime) {
+    if (countdownElement) countdownElement.hidden = true;
+    if (countdownTitle) countdownTitle.hidden = true;
+    if (countdownUnavailable) countdownUnavailable.hidden = false;
+  }
 
   function updateCountdown() {
-    if (!Number.isFinite(eventTimestamp)) {
-      countdownIds.forEach((id) => setText(id, '--'));
-      return;
-    }
+    if (!hasExactEventTime) return;
 
-    const remaining = Math.max(
-      0,
-      eventTimestamp - Date.now()
-    );
-
+    const remaining = Math.max(0, eventTimestamp - Date.now());
     const values = [
       Math.floor(remaining / 86400000),
       Math.floor(remaining / 3600000) % 24,
@@ -544,15 +569,11 @@
     ];
 
     countdownIds.forEach((id, index) => {
-      setText(
-        id,
-        String(values[index]).padStart(2, '0')
-      );
+      setText(id, String(values[index]).padStart(2, '0'));
     });
   }
 
   updateCountdown();
-
-  window.setInterval(updateCountdown, 1000);
+  if (hasExactEventTime) window.setInterval(updateCountdown, 1000);
 
 })();

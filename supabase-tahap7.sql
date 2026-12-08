@@ -58,7 +58,7 @@ declare
   clean_message text := pg_catalog.btrim(coalesce(p_message, ''));
   clean_invitation text := pg_catalog.btrim(coalesce(p_invitation_id, ''));
 begin
-  if clean_invitation = '' or pg_catalog.char_length(clean_invitation) > 100 then
+  if clean_invitation <> 'fachri-syahrifah-2026' then
     raise exception 'ID undangan tidak valid';
   end if;
   if clean_name = '' or pg_catalog.char_length(clean_name) > 100 then

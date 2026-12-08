@@ -1,6 +1,11 @@
 (() => {
   const cfg = window.INVITATION || {};
   const $ = id => document.getElementById(id);
+  if (!window.supabase?.createClient) {
+    const loginStatus = document.getElementById('loginStatus');
+    if (loginStatus) loginStatus.textContent = 'Layanan Supabase belum termuat. Periksa koneksi internet lalu muat ulang.';
+    return;
+  }
   const client = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey);
   const invitationId = cfg.invitationId;
   let current = {};

@@ -18,7 +18,11 @@
   const hasConfig = typeof window.supabase !== 'undefined' &&
     cfg.supabaseUrl && !cfg.supabaseUrl.includes('PROJECT-REF') &&
     cfg.supabaseAnonKey && !cfg.supabaseAnonKey.includes('ISI_PUBLISHABLE');
-  const client = hasConfig ? window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey) : null;
+  let client = null;
+  if (hasConfig && typeof window.supabase.createClient === 'function') {
+    try { client = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey); }
+    catch (error) { console.error('Supabase initialization error:', error); }
+  }
 
   function showStatus(message, isError) {
     if (!status) return;
@@ -71,6 +75,10 @@
         showStatus('Hubungkan Supabase terlebih dahulu: isi Project URL dan Publishable Key di config.js.', true);
         return;
       }
+      if (!byId('rsvpName') || !countInput || !byId('rsvpAttendance') || !byId('rsvpMessage')) {
+        showStatus('Formulir belum lengkap. Muat ulang halaman.', true);
+        return;
+      }
       const guestName = byId('rsvpName').value.trim();
       const attendance = byId('rsvpAttendance').value;
       const guestCount = Number(countInput.value);
@@ -83,13 +91,22 @@
       const submit = form.querySelector('button[type="submit"]');
       submit.disabled = true;
       showStatus('Mengirim konfirmasi…', false);
-      const { error } = await client.rpc('submit_wedding_response', {
-        p_invitation_id: cfg.invitationId,
-        p_guest_name: guestName,
-        p_attendance: attendance,
-        p_guest_count: guestCount,
-        p_message: message || null
-      });
+      let result;
+      try {
+        result = await client.rpc('submit_wedding_response', {
+          p_invitation_id: cfg.invitationId,
+          p_guest_name: guestName,
+          p_attendance: attendance,
+          p_guest_count: guestCount,
+          p_message: message || null
+        });
+      } catch (error) {
+        console.error('RSVP network error:', error);
+        submit.disabled = false;
+        showStatus('Koneksi bermasalah. Periksa internet lalu coba lagi.', true);
+        return;
+      }
+      const { error } = result;
       submit.disabled = false;
       if (error) {
         console.error('RSVP submit error:', error.message);

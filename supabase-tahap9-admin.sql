@@ -24,7 +24,7 @@ grant execute on function public.is_invitation_admin() to authenticated;
 
 -- Public dapat membaca hanya data undangan; perubahan hanya oleh admin terdaftar.
 drop policy if exists "Public can read invitation settings" on public.invitation_settings;
-create policy "Public can read invitation settings" on public.invitation_settings for select to anon,authenticated using (true);
+create policy "Public can read invitation settings" on public.invitation_settings for select to anon,authenticated using (invitation_id = 'fachri-syahrifah-2026');
 drop policy if exists "Admin can insert invitation settings" on public.invitation_settings;
 create policy "Admin can insert invitation settings" on public.invitation_settings for insert to authenticated with check (public.is_invitation_admin());
 drop policy if exists "Admin can update invitation settings" on public.invitation_settings;

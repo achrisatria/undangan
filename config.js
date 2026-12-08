@@ -16,7 +16,7 @@ window.INVITATION = {
   // Acara
   eventDate: "18 Desember 2026",
   eventDateShort: "18 · 12 · 2026",
-  eventDateISO: "2026-12-18T00:00:00+07:00",
+  eventDateISO: "", // Isi setelah jam akad dipastikan; jangan gunakan tengah malam sebagai perkiraan.
   eventDay: "Jumat",
   eventTime: "Waktu akad akan diinformasikan",
   eventType: "Akad Nikah",

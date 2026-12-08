@@ -583,7 +583,7 @@ html{scroll-padding-top:68px}body{background:var(--me-bg)!important;color:var(--
 @media(max-width:700px){
   .opening{padding:18px!important}
   .opening-content{
-    flex:0 1 390px!important;
+    flex:0 1 600px!important;
     width:min(100%,390px)!important;
     padding:38px 24px!important;
   }

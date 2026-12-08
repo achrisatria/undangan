@@ -20,6 +20,15 @@
     ['groomPhoto','Foto pengantin pria','Foto profil mempelai pria.'],
     ['ogImage','Foto preview WhatsApp','Gambar yang dipakai untuk preview tautan jika metadata mendukung.']
   ];
+  const interiorSections = [
+    ['hero','Pembuka isi undangan','Bagian salam dan foto utama'],
+    ['couple','Pengantin','Bagian profil kedua mempelai'],
+    ['announcement','Informasi acara','Bagian tanggal dan lokasi acara'],
+    ['gallery','Galeri foto','Bagian kumpulan foto'],
+    ['gift','Hadiah digital','Bagian rekening dan wedding gift'],
+    ['rsvp-section','RSVP & ucapan','Bagian konfirmasi kehadiran dan buku tamu'],
+    ['closing','Kata penutup','Bagian doa dan penutup undangan']
+  ];
   let authorized = false;
   let rsvpRows = [];
   let pendingUploads = [];
@@ -53,7 +62,7 @@
     const {data,error}=await client.from('invitation_settings').select('data').eq('invitation_id',invitationId).maybeSingle();
     if(error){status('profileStatus','Gagal memuat data: '+error.message,true);return;}
     current={...cfg,...(data?.data||{})};
-    fillForms(); renderPhotos(); renderGallery(); renderBanks();
+    fillForms(); renderPhotos(); renderSectionBackgrounds(); renderGallery(); renderBanks();
     await Promise.all([loadRsvp(),loadBook()]);
   }
   function fillForms(){
@@ -61,7 +70,11 @@
     set('addressLines',Array.isArray(current.addressLines)?current.addressLines.join('\n'):'');
   }
   const mediaKeys=['coverPhoto','couplePhoto','bridePhoto','groomPhoto','ogImage','musicUrl','galleryImages'];
-  const collectMedia=(obj)=>mediaKeys.flatMap(k=>Array.isArray(obj?.[k])?obj[k]:[obj?.[k]]).filter(v=>typeof v==='string'&&v.startsWith('http'));
+  const collectMedia=(obj)=>{
+    const standard=mediaKeys.flatMap(k=>Array.isArray(obj?.[k])?obj[k]:[obj?.[k]]);
+    const sectionBackgroundUrls=Object.values(obj?.sectionBackgrounds||{}).map(item=>item?.url);
+    return [...standard,...sectionBackgroundUrls].filter(v=>typeof v==='string'&&v.startsWith('http'));
+  };
   const storagePath=(url)=>{
     try{
       const parsed=new URL(url);
@@ -168,6 +181,84 @@
     patch.coverPhotoZoom=Number($('coverPhotoZoom')?.value??100);
     savePatch(patch,'photoStatus');
   };
+  function sectionBgSettings(sectionKey){
+    const all=current.sectionBackgrounds&&typeof current.sectionBackgrounds==='object'?current.sectionBackgrounds:{};
+    const item=all[sectionKey]&&typeof all[sectionKey]==='object'?all[sectionKey]:{};
+    return {url:item.url||'',opacity:Math.max(0,Math.min(100,Number(item.opacity??100))),position:['left','center','right'].includes(item.position)?item.position:'center',zoom:Math.max(100,Math.min(200,Number(item.zoom??100)))};
+  }
+  function renderSectionBackgrounds(){
+    const root=$('sectionBackgroundFields');
+    if(!root)return;
+    root.innerHTML=`<div class="section-background-heading"><span class="eyebrow">BACKGROUND PER BAGIAN</span><h3>Background halaman dalam undangan</h3><p>Setiap bagian dapat memakai foto dan pengaturan sendiri. Bagian yang tidak diberi foto tetap memakai warna desain bawaan.</p></div>`+
+      interiorSections.map(([key,title,desc])=>{
+        const item=sectionBgSettings(key);
+        return `<article class="section-bg-card" data-section-bg-card="${key}">
+          <div class="section-bg-preview" id="section-bg-preview-${key}">${item.url?`<img src="${esc(item.url)}" alt="Preview ${esc(title)}" style="opacity:${item.opacity/100};object-position:${item.position} center;transform:scale(${item.zoom/100})">`:'<span>Belum ada background</span>'}</div>
+          <div class="section-bg-fields">
+            <strong>${title}</strong><small>${desc}</small>
+            <label>Upload background<input type="file" accept="image/jpeg,image/png,image/webp" data-section-bg-upload="${key}"></label>
+            <label>URL background<input class="url-field" id="section-bg-url-${key}" value="${esc(item.url)}" placeholder="URL foto background"></label>
+            <label>Opacity <output id="section-bg-opacity-value-${key}">${item.opacity}%</output></label>
+            <input type="range" min="0" max="100" value="${item.opacity}" id="section-bg-opacity-${key}" data-section-bg-control="${key}">
+            <label>Posisi horizontal</label>
+            <select id="section-bg-position-${key}" data-section-bg-control="${key}">
+              <option value="left" ${item.position==='left'?'selected':''}>Kiri</option>
+              <option value="center" ${item.position==='center'?'selected':''}>Tengah</option>
+              <option value="right" ${item.position==='right'?'selected':''}>Kanan</option>
+            </select>
+            <label>Zoom <output id="section-bg-zoom-value-${key}">${item.zoom}%</output></label>
+            <input type="range" min="100" max="200" value="${item.zoom}" id="section-bg-zoom-${key}" data-section-bg-control="${key}">
+          </div>
+        </article>`;
+      }).join('')+
+      `<div class="actions"><button id="saveSectionBackgrounds" class="btn">Simpan background halaman</button><span id="sectionBackgroundStatus" class="status"></span></div>`;
+    root.querySelectorAll('[data-section-bg-upload]').forEach(input=>input.onchange=async()=>{
+      const key=input.dataset.sectionBgUpload;
+      try{
+        const url=await upload(input.files[0],`section-bg-${key}`);
+        set(`section-bg-url-${key}`,url);
+        updateSectionBgPreview(key);
+        status('sectionBackgroundStatus','Upload berhasil. Periksa preview lalu simpan background halaman.');
+      }catch(error){status('sectionBackgroundStatus',error.message,true);}
+    });
+    root.querySelectorAll('[data-section-bg-control]').forEach(control=>control.oninput=()=>{
+      const key=control.dataset.sectionBgControl;
+      updateSectionBgPreview(key);
+    });
+    root.querySelectorAll('.url-field[id^="section-bg-url-"]').forEach(input=>input.oninput=()=>updateSectionBgPreview(input.id.replace('section-bg-url-','')));
+    $('saveSectionBackgrounds').onclick=async()=>{
+      const backgrounds={};
+      interiorSections.forEach(([key])=>{
+        backgrounds[key]={
+          url:val(`section-bg-url-${key}`),
+          opacity:Number($(`section-bg-opacity-${key}`).value),
+          position:$(`section-bg-position-${key}`).value,
+          zoom:Number($(`section-bg-zoom-${key}`).value)
+        };
+      });
+      const ok=await savePatch({sectionBackgrounds:backgrounds},'sectionBackgroundStatus');
+      if(ok)renderSectionBackgrounds();
+    };
+  }
+  function updateSectionBgPreview(key){
+    const card=document.querySelector(`[data-section-bg-card="${key}"]`);
+    if(!card)return;
+    const url=$(`section-bg-url-${key}`).value.trim();
+    const opacity=Number($(`section-bg-opacity-${key}`).value||100);
+    const position=$(`section-bg-position-${key}`).value||'center';
+    const zoom=Number($(`section-bg-zoom-${key}`).value||100);
+    $(`section-bg-opacity-value-${key}`).textContent=opacity+'%';
+    $(`section-bg-zoom-value-${key}`).textContent=zoom+'%';
+    const preview=$(`section-bg-preview-${key}`);
+    if(!url){preview.innerHTML='<span>Belum ada background</span>';return;}
+    let img=preview.querySelector('img');
+    if(!img){preview.replaceChildren();img=document.createElement('img');img.alt='Preview background';preview.append(img);}
+    if(img.src!==url)img.src=url;
+    img.style.opacity=String(opacity/100);
+    img.style.objectPosition=`${position} center`;
+    img.style.transform=`scale(${zoom/100})`;
+  }
+
   function renderGallery(){const arr=Array.isArray(current.galleryImages)?current.galleryImages:[];$('galleryEditor').innerHTML=arr.map((url,i)=>`<article class="gallery-item"><div class="preview">${url?`<img src="${esc(url)}" alt="Foto galeri ${i+1}">`:'<span>Belum ada foto</span>'}</div><div class="gallery-fields"><strong>Foto ${i+1}</strong><input type="file" accept="image/jpeg,image/png,image/webp" data-gallery-upload="${i}"><input class="url-field" data-gallery-url="${i}" value="${esc(url)}" placeholder="URL foto"><div class="inline-actions"><button class="btn btn-light" data-up="${i}" ${i===0?'disabled':''}>Naik</button><button class="btn btn-light" data-down="${i}" ${i===arr.length-1?'disabled':''}>Turun</button><button class="btn btn-danger" data-remove="${i}">Hapus</button></div></div></article>`).join('')||'<p class="muted">Belum ada foto galeri. Klik Tambah foto.</p>';
     $('galleryEditor').querySelectorAll('[data-gallery-upload]').forEach(input=>input.onchange=async()=>{try{const i=+input.dataset.galleryUpload;const url=await upload(input.files[0],'gallery');const urls=galleryValues();urls[i]=url;current.galleryImages=urls;renderGallery();status('galleryStatus','Foto terunggah. Klik Simpan galeri.');}catch(e){status('galleryStatus',e.message,true);}});
     $('galleryEditor').querySelectorAll('[data-remove]').forEach(b=>b.onclick=()=>{const a=galleryValues();a.splice(+b.dataset.remove,1);current.galleryImages=a;renderGallery();});

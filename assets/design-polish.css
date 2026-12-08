@@ -1931,3 +1931,311 @@ footer {
     font-size: 26px !important;
   }
 }
+
+
+/* =====================================================
+   PREMIUM VISUAL REFINEMENT FINAL
+   Unified borders, gallery, photography & details
+===================================================== */
+
+:root {
+  --lux-gold: #b49a6b;
+  --lux-gold-soft: rgba(180,154,107,.35);
+  --lux-border: rgba(180,154,107,.55);
+  --lux-cream: #faf8f3;
+  --lux-white: #fffefa;
+  --lux-green: #303a31;
+}
+
+/* =================================
+   1. UNIFIED FRAME SYSTEM
+================================= */
+
+.opening-content,
+.event-panel,
+.main-photo,
+.portrait,
+.gallery-grid figure,
+.rsvp-card,
+.guestbook-card,
+.bank-card,
+.bank-item {
+  border-color: var(--lux-border) !important;
+  border-radius: 3px !important;
+}
+
+/* Cover */
+.opening-content {
+  border-width: 1px !important;
+  outline: 1px solid rgba(180,154,107,.22) !important;
+  outline-offset: 4px !important;
+  box-shadow: 0 20px 60px rgba(45,38,27,.08) !important;
+}
+
+/* Event card */
+.event-panel {
+  border: 1px solid var(--lux-border) !important;
+  outline: none !important;
+  box-shadow: 0 12px 38px rgba(45,38,27,.055) !important;
+}
+
+.event-panel::before {
+  inset: 8px !important;
+  border: 1px solid rgba(180,154,107,.18) !important;
+}
+
+/* =================================
+   2. COUPLE PHOTOGRAPHY
+================================= */
+
+.main-photo,
+.portrait {
+  padding: 4px !important;
+  border: 1px solid var(--lux-gold) !important;
+  outline: none !important;
+  background: var(--lux-white) !important;
+  box-shadow: 0 10px 30px rgba(45,38,27,.08) !important;
+  overflow: hidden !important;
+}
+
+.main-photo img,
+.portrait img {
+  display: block !important;
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
+  border: none !important;
+  transition: transform .8s ease !important;
+}
+
+.main-photo:hover img,
+.portrait:hover img {
+  transform: scale(1.025);
+}
+
+/* =================================
+   3. GALLERY REFINEMENT
+================================= */
+
+.gallery-grid {
+  gap: 12px !important;
+  align-items: stretch !important;
+}
+
+.gallery-grid figure,
+.gallery-grid .gallery-large {
+  position: relative !important;
+  padding: 4px !important;
+  border: 1px solid var(--lux-gold) !important;
+  outline: none !important;
+  border-radius: 3px !important;
+  background: var(--lux-white) !important;
+  box-shadow: 0 8px 25px rgba(0,0,0,.10) !important;
+  overflow: hidden !important;
+}
+
+/* Remove previous excessive inner gallery frames */
+.gallery-grid figure::after,
+.gallery-grid .gallery-large::after {
+  content: none !important;
+}
+
+.gallery-grid img {
+  display: block !important;
+  width: 100% !important;
+  height: 100% !important;
+  border: none !important;
+  border-radius: 1px !important;
+  object-fit: cover !important;
+  transition: transform .8s cubic-bezier(.2,.7,.2,1) !important;
+}
+
+.gallery-grid figure:hover img {
+  transform: scale(1.035) !important;
+}
+
+/* =================================
+   4. SECTION SEPARATORS
+================================= */
+
+.section {
+  position: relative;
+}
+
+.section:not(.dark-section):not(.closing)::after {
+  content: "";
+  display: block;
+  width: min(100%, 900px);
+  height: 1px;
+  margin: 45px auto 0;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(180,154,107,.32),
+    transparent
+  );
+}
+
+.dark-section::after {
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(216,198,162,.25),
+    transparent
+  ) !important;
+}
+
+/* =================================
+   5. RSVP & GUESTBOOK
+================================= */
+
+.rsvp-card,
+.guestbook-card {
+  padding: 30px !important;
+  border: 1px solid var(--lux-border) !important;
+  border-radius: 3px !important;
+  background: var(--lux-white) !important;
+  box-shadow: 0 10px 32px rgba(45,38,27,.045) !important;
+}
+
+.rsvp-card input,
+.rsvp-card select,
+.rsvp-card textarea {
+  border: 1px solid #e6dfd3 !important;
+  border-radius: 2px !important;
+  background: #fffefa !important;
+}
+
+.rsvp-card input:focus,
+.rsvp-card select:focus,
+.rsvp-card textarea:focus {
+  border-color: var(--lux-gold) !important;
+  box-shadow: 0 0 0 3px rgba(180,154,107,.09) !important;
+  outline: none !important;
+}
+
+.rsvp-submit {
+  border-radius: 2px !important;
+  letter-spacing: .16em !important;
+}
+
+/* =================================
+   6. BANK CARD
+================================= */
+
+.bank-card,
+.bank-item,
+#bankList > div {
+  border: 1px solid var(--lux-border) !important;
+  outline: none !important;
+  border-radius: 3px !important;
+  box-shadow: 0 8px 25px rgba(45,38,27,.04) !important;
+}
+
+/* =================================
+   7. TYPOGRAPHY DETAILS
+================================= */
+
+.section-kicker {
+  letter-spacing: .22em !important;
+  font-size: 9px !important;
+}
+
+.section h2 {
+  letter-spacing: -.02em !important;
+}
+
+.event-panel h3,
+.person h3 {
+  font-weight: 400 !important;
+}
+
+.event-address,
+.person p {
+  letter-spacing: .015em;
+}
+
+/* =================================
+   8. SUBTLE INTERACTIONS
+================================= */
+
+.map-button,
+.open-button,
+.rsvp-submit,
+.music-button {
+  transition:
+    background-color .3s ease,
+    color .3s ease,
+    border-color .3s ease,
+    transform .3s ease !important;
+}
+
+.map-button:hover,
+.open-button:hover,
+.rsvp-submit:hover {
+  transform: translateY(-2px);
+}
+
+.event-panel,
+.rsvp-card,
+.guestbook-card,
+.bank-card,
+.bank-item {
+  transition: box-shadow .3s ease !important;
+}
+
+/* =================================
+   9. MOBILE OPTIMIZATION
+================================= */
+
+@media (max-width: 700px) {
+
+  .opening-content {
+    outline-offset: 3px !important;
+  }
+
+  .main-photo,
+  .portrait {
+    padding: 3px !important;
+    box-shadow: 0 7px 20px rgba(45,38,27,.07) !important;
+  }
+
+  .gallery-grid {
+    gap: 9px !important;
+  }
+
+  .gallery-grid figure,
+  .gallery-grid .gallery-large {
+    padding: 3px !important;
+    box-shadow: 0 5px 16px rgba(0,0,0,.08) !important;
+  }
+
+  .event-panel::before {
+    inset: 7px !important;
+  }
+
+  .rsvp-card,
+  .guestbook-card {
+    padding: 22px 18px !important;
+  }
+
+  .section:not(.dark-section):not(.closing)::after {
+    margin-top: 32px;
+  }
+}
+
+/* =================================
+   10. REDUCED MOTION
+================================= */
+
+@media (prefers-reduced-motion: reduce) {
+  .gallery-grid img,
+  .main-photo img,
+  .portrait img,
+  .map-button,
+  .open-button,
+  .rsvp-submit {
+    transition: none !important;
+    transform: none !important;
+  }
+}

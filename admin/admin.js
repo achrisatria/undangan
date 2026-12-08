@@ -2,26 +2,61 @@
   const cfg = window.INVITATION || {};
   const $ = id => document.getElementById(id);
   const client = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey);
-  const id = cfg.invitationId;
+  const invitationId = cfg.invitationId;
   let current = {};
-  const status = (id, msg, bad=false) => { const e=$(id); if(e){e.textContent=msg;e.style.color=bad?'#a33d32':'#59634c';} };
   const esc = s => String(s ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  async function session(){ const {data:{session}}=await client.auth.getSession(); $('loginPanel').hidden=!!session; $('appPanel').hidden=!session; $('logout').hidden=!session; if(session) await load(); }
+  const status = (id,msg,bad=false) => { const e=$(id); if(e){e.textContent=msg;e.classList.toggle('error',bad);} };
+  const val = id => $(id).value.trim();
+  const set = (id,v) => { if($(id)) $(id).value = v ?? ''; };
+  const photoDefs = [
+    ['coverPhoto','Foto background halaman pembuka','Foto pasangan sebagai latar pembuka.'],
+    ['couplePhoto','Foto utama pasangan','Foto pada bagian hero / utama.'],
+    ['bridePhoto','Foto pengantin wanita','Foto profil mempelai wanita.'],
+    ['groomPhoto','Foto pengantin pria','Foto profil mempelai pria.'],
+    ['ogImage','Foto preview WhatsApp','Gambar yang dipakai untuk preview tautan jika metadata mendukung.']
+  ];
+  async function session(){const {data:{session}}=await client.auth.getSession();$('loginPanel').hidden=!!session;$('appPanel').hidden=!session;$('logout').hidden=!session;if(session)await load();}
   async function load(){
-    let {data,error}=await client.from('invitation_settings').select('data').eq('invitation_id',id).maybeSingle();
-    if(error){status('saveStatus',error.message,true);return;}
-    current=data?.data || {...cfg}; $('dataEditor').value=JSON.stringify(current,null,2);
-    await Promise.all([loadRsvp(),loadBook()]);
+    const {data,error}=await client.from('invitation_settings').select('data').eq('invitation_id',invitationId).maybeSingle();
+    if(error){status('profileStatus',error.message,true);return;}
+    current={...cfg,...(data?.data||{})}; fillForms(); renderPhotos(); renderGallery(); renderBanks(); await Promise.all([loadRsvp(),loadBook()]);
   }
-  $('login').onclick=async()=>{const {error}=await client.auth.signInWithPassword({email:$('email').value,password:$('password').value});status('loginStatus',error?error.message:'Berhasil masuk',!!error);if(!error)await session();};
+  function fillForms(){
+    ['groomName','brideName','groomFullName','brideFullName','openingTitle','openingButton','quote','quoteReference','announcementText','pageDescription','eventDate','eventDateShort','eventDateISO','eventDay','eventTime','eventType','mapsUrl','groomParents','brideParents','musicUrl'].forEach(k=>set(k,current[k]));
+    set('addressLines',Array.isArray(current.addressLines)?current.addressLines.join('\n'):'');
+  }
+  function savePatch(patch,statusId){
+    current={...current,...patch};
+    return client.from('invitation_settings').upsert({invitation_id:invitationId,data:current,updated_at:new Date().toISOString()}).then(({error})=>{status(statusId,error?error.message:'Berhasil disimpan. Refresh website utama untuk melihat perubahan.',!!error);return !error;});
+  }
+  $('login').onclick=async()=>{const {error}=await client.auth.signInWithPassword({email:val('email'),password:$('password').value});status('loginStatus',error?error.message:'Berhasil masuk',!!error);if(!error)await session();};
   $('logout').onclick=async()=>{await client.auth.signOut();await session();};
-  document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x===b));['content','rsvp','guestbook','guests'].forEach(t=>$('tab-'+t).hidden=t!==b.dataset.tab);});
-  $('saveData').onclick=async()=>{let obj;try{obj=JSON.parse($('dataEditor').value);}catch(e){status('saveStatus','JSON tidak valid: '+e.message,true);return;}const {error}=await client.from('invitation_settings').upsert({invitation_id:id,data:obj,updated_at:new Date().toISOString()});if(error){status('saveStatus',error.message,true);return;}current=obj;status('saveStatus','Perubahan tersimpan. Muat ulang website untuk melihat hasilnya.');};
-  $('uploadMedia').onclick=async()=>{const f=$('mediaFile').files[0];if(!f)return status('mediaStatus','Pilih file terlebih dahulu.',true);if(f.size>10*1024*1024)return status('mediaStatus','Ukuran maksimal 10 MB.',true);const safe=f.name.replace(/[^a-zA-Z0-9._-]/g,'-');const path=`${id}/${Date.now()}-${safe}`;const {error}=await client.storage.from('invitation-media').upload(path,f,{upsert:false,contentType:f.type});if(error)return status('mediaStatus',error.message,true);const {data}=client.storage.from('invitation-media').getPublicUrl(path);status('mediaStatus','URL media: '+data.publicUrl);};
-  async function loadRsvp(){const {data,error}=await client.from('wedding_rsvps').select('*').eq('invitation_id',id).order('created_at',{ascending:false});if(error){$('rsvpTable').textContent=error.message;return;}$('rsvpTable').innerHTML='<table><thead><tr><th>Nama</th><th>Kehadiran</th><th>Jumlah</th><th>Waktu</th></tr></thead><tbody>'+data.map(r=>`<tr><td>${esc(r.guest_name)}</td><td>${esc(r.attendance)}</td><td>${esc(r.guest_count)}</td><td>${new Date(r.created_at).toLocaleString('id-ID')}</td></tr>`).join('')+'</tbody></table>';}
-  async function loadBook(){const {data,error}=await client.from('wedding_guestbook').select('*').eq('invitation_id',id).order('created_at',{ascending:false});if(error){$('guestbookTable').textContent=error.message;return;} $('guestbookTable').innerHTML=data.map(r=>`<article><strong>${esc(r.guest_name)}</strong><p>${esc(r.message)}</p><small>${r.is_approved?'Tampil publik':'Belum disetujui'}</small><div>${!r.is_approved?`<button data-approve="${r.id}">Setujui</button>`:''}<button class="secondary" data-delete="${r.id}">Hapus</button></div></article>`).join('')||'Belum ada ucapan.';}
+  document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.tab-panel').forEach(x=>x.hidden=x.id!=='tab-'+b.dataset.tab);});
+  $('saveProfile').onclick=()=>savePatch(Object.fromEntries(['groomName','brideName','groomFullName','brideFullName','openingTitle','openingButton','quote','quoteReference','announcementText','pageDescription'].map(k=>[k,val(k)])),'profileStatus');
+  $('saveEvent').onclick=()=>savePatch({eventDate:val('eventDate'),eventDateShort:val('eventDateShort'),eventDateISO:val('eventDateISO'),eventDay:val('eventDay'),eventTime:val('eventTime'),eventType:val('eventType'),addressLines:val('addressLines').split('\n').map(x=>x.trim()).filter(Boolean),mapsUrl:val('mapsUrl'),groomParents:val('groomParents'),brideParents:val('brideParents')},'eventStatus');
+  async function upload(file,kind){if(!file)throw new Error('Pilih file terlebih dahulu.');if(file.size>10*1024*1024)throw new Error('Ukuran file maksimal 10 MB.');const safe=file.name.replace(/[^a-zA-Z0-9._-]/g,'-');const path=`${invitationId}/${kind}-${Date.now()}-${safe}`;const {error}=await client.storage.from('invitation-media').upload(path,file,{upsert:false,contentType:file.type});if(error)throw error;return client.storage.from('invitation-media').getPublicUrl(path).data.publicUrl;}
+  function renderPhotos(){ $('photoFields').innerHTML=photoDefs.map(([key,title,desc])=>`<article class="media-card"><div class="preview" id="preview-${key}">${current[key]?`<img src="${esc(current[key])}" alt="${esc(title)}">`:'<span>Belum ada foto</span>'}</div><div class="media-info"><strong>${title}</strong><small>${desc}</small><input type="file" accept="image/jpeg,image/png,image/webp" data-photo="${key}"><input class="url-field" id="url-${key}" value="${esc(current[key]||'')}" placeholder="URL foto (otomatis setelah upload)"></div></article>`).join('');
+    $('photoFields').querySelectorAll('[data-photo]').forEach(input=>input.onchange=async()=>{try{const key=input.dataset.photo;const url=await upload(input.files[0],key);set('url-'+key,url);$('preview-'+key).innerHTML=`<img src="${esc(url)}" alt="Preview">`;status('photoStatus','Upload berhasil. Klik Simpan semua foto untuk menerapkan.');}catch(e){status('photoStatus',e.message,true);}});
+  }
+  $('savePhotos').onclick=()=>{const patch={};photoDefs.forEach(([k])=>patch[k]=val('url-'+k));savePatch(patch,'photoStatus');};
+  function renderGallery(){const arr=Array.isArray(current.galleryImages)?current.galleryImages:[];$('galleryEditor').innerHTML=arr.map((url,i)=>`<article class="gallery-item"><div class="preview">${url?`<img src="${esc(url)}" alt="Foto galeri ${i+1}">`:'<span>Belum ada foto</span>'}</div><div class="gallery-fields"><strong>Foto ${i+1}</strong><input type="file" accept="image/jpeg,image/png,image/webp" data-gallery-upload="${i}"><input class="url-field" data-gallery-url="${i}" value="${esc(url)}" placeholder="URL foto"><div class="inline-actions"><button class="btn btn-light" data-up="${i}" ${i===0?'disabled':''}>Naik</button><button class="btn btn-light" data-down="${i}" ${i===arr.length-1?'disabled':''}>Turun</button><button class="btn btn-danger" data-remove="${i}">Hapus</button></div></div></article>`).join('')||'<p class="muted">Belum ada foto galeri. Klik Tambah foto.</p>';
+    $('galleryEditor').querySelectorAll('[data-gallery-upload]').forEach(input=>input.onchange=async()=>{try{const i=+input.dataset.galleryUpload;const url=await upload(input.files[0],'gallery');const urls=galleryValues();urls[i]=url;current.galleryImages=urls;renderGallery();status('galleryStatus','Foto terunggah. Klik Simpan galeri.');}catch(e){status('galleryStatus',e.message,true);}});
+    $('galleryEditor').querySelectorAll('[data-remove]').forEach(b=>b.onclick=()=>{const a=galleryValues();a.splice(+b.dataset.remove,1);current.galleryImages=a;renderGallery();});
+    $('galleryEditor').querySelectorAll('[data-up],[data-down]').forEach(b=>b.onclick=()=>{const a=galleryValues(),i=+(b.dataset.up??b.dataset.down),j=b.dataset.up!==undefined?i-1:i+1;[a[i],a[j]]=[a[j],a[i]];current.galleryImages=a;renderGallery();});
+  }
+  function galleryValues(){return [...$('galleryEditor').querySelectorAll('[data-gallery-url]')].map(x=>x.value.trim());}
+  $('addGallery').onclick=()=>{current.galleryImages=[...galleryValues(),''];renderGallery();};
+  $('saveGallery').onclick=()=>savePatch({galleryImages:galleryValues().filter(Boolean)},'galleryStatus');
+  $('uploadMusic').onclick=async()=>{try{const url=await upload($('musicFile').files[0],'music');set('musicUrl',url);status('musicStatus','Musik berhasil diunggah. Klik Simpan musik.');}catch(e){status('musicStatus',e.message,true);}};
+  $('saveMusic').onclick=()=>savePatch({musicUrl:val('musicUrl')},'musicStatus');
+  function renderBanks(){const arr=Array.isArray(current.bankAccounts)?current.bankAccounts:[];$('bankEditor').innerHTML=arr.map((a,i)=>`<div class="bank-row"><label>Nama bank<input data-bank="bank" data-i="${i}" value="${esc(a.bank)}"></label><label>Nomor rekening<input data-bank="number" data-i="${i}" value="${esc(a.number)}"></label><label>Nama pemilik<input data-bank="owner" data-i="${i}" value="${esc(a.owner)}"></label><button class="btn btn-danger" data-bank-remove="${i}">Hapus</button></div>`).join('')||'<p class="muted">Belum ada rekening.</p>'; $('bankEditor').querySelectorAll('[data-bank-remove]').forEach(b=>b.onclick=()=>{const a=bankValues();a.splice(+b.dataset.bankRemove,1);current.bankAccounts=a;renderBanks();});}
+  function bankValues(){const a=(current.bankAccounts||[]).map(x=>({...x}));$('bankEditor').querySelectorAll('[data-bank]').forEach(x=>a[+x.dataset.i][x.dataset.bank]=x.value.trim());return a;}
+  $('addBank').onclick=()=>{current.bankAccounts=[...bankValues(),{bank:'',number:'',owner:''}];renderBanks();};
+  $('saveBanks').onclick=()=>savePatch({bankAccounts:bankValues().filter(x=>x.bank&&x.number&&x.owner)},'bankStatus');
+  async function loadRsvp(){const {data,error}=await client.from('wedding_rsvps').select('*').eq('invitation_id',invitationId).order('created_at',{ascending:false});if(error){$('rsvpTable').textContent=error.message;return;}const hadir=data.filter(x=>x.attendance==='hadir').length,absen=data.filter(x=>x.attendance==='tidak_hadir').length;$('rsvpSummary').innerHTML=`<div><b>${data.length}</b><span>Total RSVP</span></div><div><b>${hadir}</b><span>Hadir</span></div><div><b>${absen}</b><span>Belum dapat hadir</span></div>`;$('rsvpTable').innerHTML='<table><thead><tr><th>Nama</th><th>Kehadiran</th><th>Jumlah</th><th>Waktu</th></tr></thead><tbody>'+data.map(r=>`<tr><td>${esc(r.guest_name)}</td><td>${esc(r.attendance)}</td><td>${esc(r.guest_count)}</td><td>${new Date(r.created_at).toLocaleString('id-ID')}</td></tr>`).join('')+'</tbody></table>'||'Belum ada RSVP.';}
+  async function loadBook(){const {data,error}=await client.from('wedding_guestbook').select('*').eq('invitation_id',invitationId).order('created_at',{ascending:false});if(error){$('guestbookTable').textContent=error.message;return;}$('guestbookTable').innerHTML=data.map(r=>`<article class="entry"><strong>${esc(r.guest_name)}</strong><p>${esc(r.message)}</p><small>${r.is_approved?'Tampil publik':'Belum disetujui'}</small><div>${!r.is_approved?`<button class="btn btn-light" data-approve="${r.id}">Setujui</button>`:''}<button class="btn btn-danger" data-delete="${r.id}">Hapus</button></div></article>`).join('')||'Belum ada ucapan.';}
   $('refreshRsvp').onclick=loadRsvp;$('refreshGuestbook').onclick=loadBook;
-  $('guestbookTable').onclick=async e=>{const a=e.target.dataset.approve,d=e.target.dataset.delete;if(a){await client.from('wedding_guestbook').update({is_approved:true}).eq('id',a);await loadBook();}if(d){if(confirm('Hapus ucapan ini?')){await client.from('wedding_guestbook').delete().eq('id',d);await loadBook();}}};
+  $('guestbookTable').onclick=async e=>{const a=e.target.dataset.approve,d=e.target.dataset.delete;if(a){const {error}=await client.from('wedding_guestbook').update({is_approved:true}).eq('id',a);if(error)alert(error.message);await loadBook();}if(d&&confirm('Hapus ucapan ini?')){const {error}=await client.from('wedding_guestbook').delete().eq('id',d);if(error)alert(error.message);await loadBook();}};
   $('makeLinks').onclick=()=>{const names=$('guestNames').value.split('\n').map(x=>x.trim()).filter(Boolean);$('guestLinks').replaceChildren();names.forEach(name=>{const url=new URL('../',location.href);url.searchParams.set('to',name);const a=document.createElement('a');a.className='link-item';a.href=url.href;a.target='_blank';a.rel='noopener';a.textContent=name+' — '+url.href;$('guestLinks').append(a);});};
   session();
 })();

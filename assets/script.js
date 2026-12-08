@@ -88,6 +88,7 @@
     'openingTitle',
     data.openingTitle || 'THE WEDDING ANNOUNCEMENT'
   );
+  setText('openButton', data.openingButton || 'Buka Undangan');
 
   fitName($('coverGroom'), data.groomName);
   fitName($('coverBride'), data.brideName);
@@ -393,24 +394,26 @@
   const coverLayer = document.querySelector('.opening-photo');
   if (coverLayer && coverPhoto) coverLayer.style.backgroundImage = `url(\"${coverPhoto.replace(/[\"\\]/g, '')}\")`;
   const setPhoto = (selector, url) => { const img=document.querySelector(selector); if(img && url) img.src=url; };
-  setPhoto('.main-photo img', couplePhotoUrl);
-  setPhoto('.person img[src*=\"bride\"]', bridePhotoUrl);
-  setPhoto('.person img[src*=\"groom\"]', groomPhotoUrl);
+  setPhoto('#couplePhoto', couplePhotoUrl);
+  setPhoto('#bridePhoto', bridePhotoUrl);
+  setPhoto('#groomPhoto', groomPhotoUrl);
   if (data.musicUrl) { const source = document.querySelector('#music source'); if(source) source.src=data.musicUrl; const audio=document.getElementById('music'); if(audio) audio.load(); }
+  const galleryRoot = document.getElementById('weddingGallery');
+  if (galleryRoot && Array.isArray(data.galleryImages) && data.galleryImages.length) {
+    galleryRoot.replaceChildren();
+    data.galleryImages.filter(Boolean).forEach((url, index) => {
+      const figure = document.createElement('figure');
+      if (index === 0) figure.className = 'gallery-large';
+      const image = document.createElement('img'); image.src = url; image.alt = `Foto galeri ${index + 1}`;
+      figure.append(image); galleryRoot.append(figure);
+    });
+  }
 
   // ALT FOTO OTOMATIS
 
-  const bridePhoto = document.querySelector(
-    '.person img[src*="bride"]'
-  );
-
-  const groomPhoto = document.querySelector(
-    '.person img[src*="groom"]'
-  );
-
-  const couplePhoto = document.querySelector(
-    '.main-photo img'
-  );
+  const bridePhoto = document.getElementById('bridePhoto');
+  const groomPhoto = document.getElementById('groomPhoto');
+  const couplePhoto = document.getElementById('couplePhoto');
 
   if (bridePhoto) {
     bridePhoto.alt = `Foto ${data.brideFullName}`;

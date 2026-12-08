@@ -1,0 +1,36 @@
+TAHAP 9 — DASHBOARD ADMIN SATU AKUN
+
+FITUR MVP
+- Login admin dengan Supabase Auth.
+- Edit seluruh data undangan melalui editor JSON (nama, keluarga, acara, lokasi, rekening, galeri/data foto, dan musik).
+- Upload foto atau musik ke Supabase Storage; salin URL yang tampil ke field coverPhoto/couplePhoto/bridePhoto/groomPhoto/musicUrl pada editor JSON.
+- Lihat RSVP.
+- Setujui atau hapus ucapan.
+- Buat tautan personal dengan ?to=Nama%20Tamu.
+- Website publik mengambil data terbaru dari invitation_settings.
+
+LANGKAH SETUP
+1. Backup project dan database terlebih dahulu.
+2. Supabase > SQL Editor: jalankan supabase-tahap9-admin.sql setelah SQL Tahap 7.
+3. Supabase > Authentication > Users > Add user: buat satu user admin dengan email dan password yang kuat. Matikan public sign-up bila tidak diperlukan.
+4. Salin UUID user dari Authentication > Users.
+5. Di SQL Editor jalankan satu baris berikut, ganti UUID:
+   insert into public.invitation_admins(user_id) values ('UUID-ADMIN-ANDA');
+6. Deploy seluruh folder project ke Vercel.
+7. Buka https://wedding-invitation-fs.vercel.app/admin/ dan login.
+8. Pada Konten Undangan, ubah JSON. Data awal belum otomatis dimasukkan; editor pertama kali memuat config.js lokal. Klik Simpan perubahan untuk menyimpan ke Supabase.
+
+EDIT FOTO/MUSIK
+- Upload file pada bagian Upload foto / musik.
+- Salin URL yang ditampilkan.
+- Masukkan URL ke JSON: coverPhoto, couplePhoto, bridePhoto, groomPhoto, musicUrl.
+- Contoh: "coverPhoto": "https://.../foto.webp"
+- Untuk rekening: edit array bankAccounts. Untuk galeri, edit array gallery.
+
+PENTING
+- Hanya satu user yang ditambahkan ke invitation_admins yang dapat mengelola data.
+- Jangan pernah memasukkan Secret Key atau Service Role Key ke config.js.
+- Data media bersifat publik agar dapat dilihat tamu; jangan unggah dokumen pribadi.
+- Sistem ini adalah versi awal admin. Editor data masih berupa JSON, belum formulir visual terpisah untuk tiap field.
+- Nama tamu menghasilkan link dengan ?to=. Pengiriman link secara massal belum termasuk.
+- Setelah deploy, tes login, simpan data, RSVP, upload media, dan ucapan.

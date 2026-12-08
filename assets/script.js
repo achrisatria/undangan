@@ -385,6 +385,19 @@
     );
   }
 
+  // Terapkan foto dan musik yang dapat diubah dari dashboard admin.
+  const coverPhoto = clean(data.coverPhoto || data.couplePhoto);
+  const couplePhotoUrl = clean(data.couplePhoto || coverPhoto);
+  const bridePhotoUrl = clean(data.bridePhoto);
+  const groomPhotoUrl = clean(data.groomPhoto);
+  const coverLayer = document.querySelector('.opening-photo');
+  if (coverLayer && coverPhoto) coverLayer.style.backgroundImage = `url(\"${coverPhoto.replace(/[\"\\]/g, '')}\")`;
+  const setPhoto = (selector, url) => { const img=document.querySelector(selector); if(img && url) img.src=url; };
+  setPhoto('.main-photo img', couplePhotoUrl);
+  setPhoto('.person img[src*=\"bride\"]', bridePhotoUrl);
+  setPhoto('.person img[src*=\"groom\"]', groomPhotoUrl);
+  if (data.musicUrl) { const source = document.querySelector('#music source'); if(source) source.src=data.musicUrl; const audio=document.getElementById('music'); if(audio) audio.load(); }
+
   // ALT FOTO OTOMATIS
 
   const bridePhoto = document.querySelector(

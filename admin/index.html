@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Admin Undangan</title><link rel="stylesheet" href="admin.css"></head>
+<body><main class="shell">
+<header><div><p class="eyebrow">WEDDING INVITATION</p><h1>Dashboard Admin</h1><p>Kelola satu undangan dari satu akun admin.</p></div><button id="logout" class="secondary" hidden>Keluar</button></header>
+<section id="loginPanel" class="panel login"><h2>Masuk Admin</h2><label>Email<input id="email" type="email" autocomplete="username"></label><label>Password<input id="password" type="password" autocomplete="current-password"></label><button id="login">Masuk</button><p id="loginStatus" class="status"></p></section>
+<section id="appPanel" hidden>
+<nav class="tabs"><button data-tab="content" class="active">Konten Undangan</button><button data-tab="rsvp">Data RSVP</button><button data-tab="guestbook">Ucapan</button><button data-tab="guests">Nama Tamu</button></nav>
+<section id="tab-content" class="panel"><h2>Pengaturan Undangan</h2><p>Ubah nilai data di bawah. Gunakan format JSON yang valid. Foto dan musik dapat diunggah melalui bagian media.</p>
+<label>Data pengantin, acara, keluarga, rekening, galeri, dan musik<textarea id="dataEditor" rows="24" spellcheck="false"></textarea></label>
+<div class="actions"><button id="saveData">Simpan perubahan</button><span id="saveStatus" class="status"></span></div>
+<div class="upload-grid"><label>Upload foto / musik<input id="mediaFile" type="file" accept="image/jpeg,image/png,image/webp,audio/mpeg,audio/ogg"></label><button id="uploadMedia" class="secondary">Upload media</button></div><p id="mediaStatus" class="status"></p>
+</section>
+<section id="tab-rsvp" class="panel" hidden><div class="heading-row"><h2>Konfirmasi Kehadiran</h2><button id="refreshRsvp" class="secondary">Muat ulang</button></div><div id="rsvpTable" class="table-wrap">Memuat data…</div></section>
+<section id="tab-guestbook" class="panel" hidden><div class="heading-row"><h2>Ucapan & Doa</h2><button id="refreshGuestbook" class="secondary">Muat ulang</button></div><div id="guestbookTable" class="entries">Memuat data…</div></section>
+<section id="tab-guests" class="panel" hidden><h2>Buat tautan nama tamu</h2><p>Masukkan satu nama per baris. Tautan akan menggunakan parameter <code>?to=</code>.</p><textarea id="guestNames" rows="10" placeholder="Bapak Ahmad&#10;Ibu Siti"></textarea><button id="makeLinks">Buat tautan</button><div id="guestLinks" class="entries"></div></section>
+</section><footer>Admin privat · Jangan bagikan akses akun admin.</footer></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="../config.js"></script><script src="admin.js"></script></body></html>

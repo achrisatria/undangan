@@ -1,0 +1,31 @@
+TAHAP 7 — RSVP & BUKU TAMU DENGAN SUPABASE
+
+FILE YANG DITAMBAHKAN/DIUBAH
+- config.js (diubah): tempat URL, Publishable Key, dan pengaturan RSVP.
+- index.html (diubah): menambahkan formulir RSVP dan area buku tamu.
+- assets/style.css (diubah): gaya formulir dan daftar ucapan.
+- assets/guestbook.js (baru): mengirim RSVP dan memuat ucapan yang disetujui.
+- supabase-tahap7.sql (baru): tabel, RLS, policy, dan fungsi RPC.
+
+LANGKAH PEMASANGAN
+1. Buka Supabase dan buat project.
+2. Masuk SQL Editor > New query. Buka supabase-tahap7.sql, salin seluruh isinya, lalu Run.
+3. Di Supabase, buka Connect untuk menyalin Project URL dan Publishable Key. Alternatif: Project URL ada di Integrations > Data API; API keys ada di Settings > API Keys.
+4. Buka config.js. Ganti https://PROJECT-REF.supabase.co dengan Project URL milikmu.
+5. Ganti ISI_PUBLISHABLE_KEY_SUPABASE_DI_SINI dengan Publishable Key (bukan Secret Key / Service Role Key).
+6. Pastikan invitationId unik untuk undangan ini. Nilai awal: fachri-syahrifah-2026. Jangan gunakan ID yang sama untuk undangan pelanggan lain.
+7. Simpan file, lalu upload seluruh folder website ke Netlify seperti biasa.
+
+CARA UJI
+1. Buka website yang sudah online.
+2. Isi nama, pilih hadir/tidak hadir, jumlah tamu, dan pesan. Klik Kirim Konfirmasi.
+3. Di Supabase > Table Editor, periksa wedding_rsvps. Baris RSVP harus masuk.
+4. Jika mengisi pesan, periksa wedding_guestbook. Pesan baru otomatis is_approved = false sehingga belum tampil ke publik.
+5. Setelah memeriksa isi pesan, ubah is_approved menjadi TRUE. Muat ulang website; pesan akan tampil.
+
+PENTING
+- Publishable Key memang boleh digunakan di browser jika RLS aktif dan policy/function dibatasi seperti SQL ini.
+- Jangan pernah masukkan Secret Key atau Service Role Key ke config.js.
+- SQL ini tidak membuat dashboard admin. Persetujuan pesan dilakukan manual melalui Supabase Table Editor.
+- Fungsi ini memvalidasi input, tetapi belum menyediakan CAPTCHA atau pembatasan laju (rate limit). Untuk website publik berskala besar, tambahkan perlindungan spam sebelum dipakai luas.
+- Simpan backup database dan uji di project Supabase percobaan sebelum digunakan untuk undangan pelanggan.

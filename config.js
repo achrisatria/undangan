@@ -3,13 +3,11 @@
   Untuk mengubah data di kemudian hari, edit file config.js ini.
 */
 window.INVITATION = {
-  // Identitas pasangan — ubah bagian ini untuk setiap pasangan.
+  // Identitas pasangan
   groomName: "FACHRI MUHAMMAD",
   brideName: "SYAHRIFAH",
   groomFullName: "FACHRI MUHAMMAD",
   brideFullName: "SYAHRIFAH",
-  pageTitleSuffix: "Wedding Announcement",
-  pageDescription: "", // Kosongkan agar deskripsi dibuat otomatis dari nama dan tanggal acara.
 
   // Nama orang tua belum diberikan, jadi tidak ditampilkan.
   groomParents: "",
@@ -44,5 +42,14 @@ window.INVITATION = {
   openingButton: "Buka Undangan",
   quote: "Dan di antara tanda-tanda kekuasaan-Nya ialah Dia menciptakan pasangan-pasangan untukmu...",
   quoteReference: "QS. Ar-Rum: 21",
+  // Tahap 7 — RSVP & Buku Tamu (isi setelah membuat project Supabase)
+  supabaseUrl: "https://PROJECT-REF.supabase.co",
+  supabaseAnonKey: "ISI_PUBLISHABLE_KEY_SUPABASE_DI_SINI",
+  invitationId: "fachri-syahrifah-2026",
+  enableRSVP: true,
+  enableGuestbook: true,
+  maxGuestCount: 5,
+  guestbookLimit: 20,
+
   theme: "rustic"
 };

@@ -395,13 +395,24 @@
   }
 
   // Terapkan foto dan musik yang dapat diubah dari dashboard admin.
-  const coverPhoto = clean(data.coverPhoto || data.couplePhoto);
-  const couplePhotoUrl = clean(data.couplePhoto || coverPhoto);
+  // Setiap slot foto berdiri sendiri: background cover tidak boleh
+  // mengambil alih foto utama pasangan, dan sebaliknya.
+  const coverPhoto = clean(data.coverPhoto);
+  const couplePhotoUrl = clean(data.couplePhoto);
   const bridePhotoUrl = clean(data.bridePhoto);
   const groomPhotoUrl = clean(data.groomPhoto);
   const coverLayer = document.querySelector('.opening-photo');
-  if (coverLayer && coverPhoto) coverLayer.style.backgroundImage = `url(\"${coverPhoto.replace(/[\"\\]/g, '')}\")`;
-  const setPhoto = (selector, url) => { const img=document.querySelector(selector); if(img && url) img.src=url; };
+  if (coverLayer) {
+    if (coverPhoto) {
+      coverLayer.style.backgroundImage = `url(\"${coverPhoto.replace(/[\"\\]/g, '')}\")`;
+    } else {
+      coverLayer.style.removeProperty('background-image');
+    }
+  }
+  const setPhoto = (selector, url) => {
+    const img = document.querySelector(selector);
+    if (img && url) img.src = url;
+  };
   setPhoto('#couplePhoto', couplePhotoUrl);
   setPhoto('#bridePhoto', bridePhotoUrl);
   setPhoto('#groomPhoto', groomPhotoUrl);

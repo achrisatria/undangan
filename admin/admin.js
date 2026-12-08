@@ -129,10 +129,31 @@
     pendingUploads.push(url);
     return url;
   }
-  function renderPhotos(){ $('photoFields').innerHTML=photoDefs.map(([key,title,desc])=>`<article class="media-card"><div class="preview" id="preview-${key}">${current[key]?`<img src="${esc(current[key])}" alt="${esc(title)}">`:'<span>Belum ada foto</span>'}</div><div class="media-info"><strong>${title}</strong><small>${desc}</small><input type="file" accept="image/jpeg,image/png,image/webp" data-photo="${key}"><input class="url-field" id="url-${key}" value="${esc(current[key]||'')}" placeholder="URL foto (otomatis setelah upload)"></div></article>`).join('');
+  function renderPhotos(){
+    $('photoFields').innerHTML=photoDefs.map(([key,title,desc])=>`<article class="media-card"><div class="preview" id="preview-${key}">${current[key]?`<img src="${esc(current[key])}" alt="${esc(title)}">`:'<span>Belum ada foto</span>'}</div><div class="media-info"><strong>${title}</strong><small>${desc}</small><input type="file" accept="image/jpeg,image/png,image/webp" data-photo="${key}"><input class="url-field" id="url-${key}" value="${esc(current[key]||'')}" placeholder="URL foto (otomatis setelah upload)">${key==='coverPhoto'?`
+      <div class="cover-controls">
+        <label for="coverPhotoOpacity">Opacity foto <output id="coverPhotoOpacityValue">100%</output></label>
+        <input id="coverPhotoOpacity" type="range" min="0" max="100" step="1" value="${Math.max(0,Math.min(100,Number(current.coverPhotoOpacity ?? 100)))}">
+        <label for="coverPhotoPosition">Posisi foto</label>
+        <select id="coverPhotoPosition">
+          <option value="left" ${current.coverPhotoPosition==='left'?'selected':''}>Rata kiri</option>
+          <option value="center" ${!current.coverPhotoPosition||current.coverPhotoPosition==='center'?'selected':''}>Tengah</option>
+          <option value="right" ${current.coverPhotoPosition==='right'?'selected':''}>Rata kanan</option>
+        </select>
+        <small>Pengaturan ini hanya berlaku untuk background halaman pembuka.</small>
+      </div>`:''}</div></article>`).join('');
     $('photoFields').querySelectorAll('[data-photo]').forEach(input=>input.onchange=async()=>{try{const key=input.dataset.photo;const url=await upload(input.files[0],key);set('url-'+key,url);$('preview-'+key).innerHTML=`<img src="${esc(url)}" alt="Preview">`;status('photoStatus','Upload berhasil. Klik Simpan semua foto untuk menerapkan.');}catch(e){status('photoStatus',e.message,true);}});
+    const opacity=$('coverPhotoOpacity');
+    const opacityValue=$('coverPhotoOpacityValue');
+    if(opacity&&opacityValue)opacity.oninput=()=>{opacityValue.textContent=opacity.value+'%';const img=$('preview-coverPhoto')?.querySelector('img');if(img)img.style.opacity=String(Number(opacity.value)/100);};
   }
-  $('savePhotos').onclick=()=>{const patch={};photoDefs.forEach(([k])=>patch[k]=val('url-'+k));savePatch(patch,'photoStatus');};
+  $('savePhotos').onclick=()=>{
+    const patch={};
+    photoDefs.forEach(([k])=>patch[k]=val('url-'+k));
+    patch.coverPhotoOpacity=Number($('coverPhotoOpacity')?.value??100);
+    patch.coverPhotoPosition=$('coverPhotoPosition')?.value||'center';
+    savePatch(patch,'photoStatus');
+  };
   function renderGallery(){const arr=Array.isArray(current.galleryImages)?current.galleryImages:[];$('galleryEditor').innerHTML=arr.map((url,i)=>`<article class="gallery-item"><div class="preview">${url?`<img src="${esc(url)}" alt="Foto galeri ${i+1}">`:'<span>Belum ada foto</span>'}</div><div class="gallery-fields"><strong>Foto ${i+1}</strong><input type="file" accept="image/jpeg,image/png,image/webp" data-gallery-upload="${i}"><input class="url-field" data-gallery-url="${i}" value="${esc(url)}" placeholder="URL foto"><div class="inline-actions"><button class="btn btn-light" data-up="${i}" ${i===0?'disabled':''}>Naik</button><button class="btn btn-light" data-down="${i}" ${i===arr.length-1?'disabled':''}>Turun</button><button class="btn btn-danger" data-remove="${i}">Hapus</button></div></div></article>`).join('')||'<p class="muted">Belum ada foto galeri. Klik Tambah foto.</p>';
     $('galleryEditor').querySelectorAll('[data-gallery-upload]').forEach(input=>input.onchange=async()=>{try{const i=+input.dataset.galleryUpload;const url=await upload(input.files[0],'gallery');const urls=galleryValues();urls[i]=url;current.galleryImages=urls;renderGallery();status('galleryStatus','Foto terunggah. Klik Simpan galeri.');}catch(e){status('galleryStatus',e.message,true);}});
     $('galleryEditor').querySelectorAll('[data-remove]').forEach(b=>b.onclick=()=>{const a=galleryValues();a.splice(+b.dataset.remove,1);current.galleryImages=a;renderGallery();});

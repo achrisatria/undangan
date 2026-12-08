@@ -1443,3 +1443,164 @@ textarea {
 .opening h1 br {
   display: none !important;
 }
+
+
+/* =====================================================
+   LUXURY WEDDING FRAME
+   Champagne Gold - Double Border - Elegant Details
+===================================================== */
+
+:root {
+  --frame-gold: #b49a6b;
+  --frame-light: #dfd0ae;
+  --frame-subtle: rgba(180,154,107,.22);
+  --frame-dark: #38352d;
+}
+
+/* MAIN INVITATION COVER */
+.opening-content {
+  position: relative !important;
+  border: 1px solid var(--frame-gold) !important;
+  outline: 1px solid rgba(180,154,107,.25) !important;
+  outline-offset: 4px !important;
+  box-shadow:
+    0 20px 65px rgba(55,45,30,.10),
+    inset 0 0 35px rgba(180,154,107,.035) !important;
+}
+
+/* INNER DOUBLE FRAME */
+.opening-content::before {
+  content: "" !important;
+  position: absolute !important;
+  inset: 9px !important;
+  display: block !important;
+  border: 1px solid var(--frame-subtle) !important;
+  pointer-events: none !important;
+  z-index: 0 !important;
+}
+
+/* DECORATIVE CORNER DETAILS */
+.opening-content::after {
+  content: "" !important;
+  position: absolute !important;
+  inset: 15px !important;
+  pointer-events: none !important;
+  z-index: 0 !important;
+
+  background:
+    linear-gradient(var(--frame-gold),var(--frame-gold))
+      left top / 24px 1px no-repeat,
+    linear-gradient(var(--frame-gold),var(--frame-gold))
+      left top / 1px 24px no-repeat,
+
+    linear-gradient(var(--frame-gold),var(--frame-gold))
+      right top / 24px 1px no-repeat,
+    linear-gradient(var(--frame-gold),var(--frame-gold))
+      right top / 1px 24px no-repeat,
+
+    linear-gradient(var(--frame-gold),var(--frame-gold))
+      left bottom / 24px 1px no-repeat,
+    linear-gradient(var(--frame-gold),var(--frame-gold))
+      left bottom / 1px 24px no-repeat,
+
+    linear-gradient(var(--frame-gold),var(--frame-gold))
+      right bottom / 24px 1px no-repeat,
+    linear-gradient(var(--frame-gold),var(--frame-gold))
+      right bottom / 1px 24px no-repeat;
+}
+
+/* KEEP CONTENT ABOVE DECORATION */
+.opening-content > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* PHOTO FRAME */
+.main-photo,
+.portrait {
+  border: 1px solid var(--frame-gold) !important;
+  outline: 3px solid rgba(180,154,107,.15) !important;
+  outline-offset: 4px !important;
+}
+
+/* EVENT FRAME */
+.event-panel {
+  position: relative !important;
+  border: 1px solid var(--frame-gold) !important;
+  outline: 1px solid rgba(180,154,107,.18) !important;
+  outline-offset: 4px !important;
+  background: #fffefa !important;
+}
+
+.event-panel::before {
+  content: "";
+  position: absolute;
+  inset: 8px;
+  border: 1px solid rgba(180,154,107,.20);
+  pointer-events: none;
+}
+
+/* GALLERY FRAME */
+.gallery-grid figure {
+  border: 1px solid var(--frame-gold) !important;
+  padding: 4px !important;
+  background: #fffefa !important;
+}
+
+.gallery-grid img {
+  border-radius: 1px;
+}
+
+/* BANK FRAME */
+.bank-card,
+.bank-item,
+#bankList > div {
+  border: 1px solid var(--frame-light) !important;
+  outline: 1px solid rgba(180,154,107,.12) !important;
+  outline-offset: 3px !important;
+}
+
+/* RSVP FRAME */
+.rsvp-card,
+.guestbook-card {
+  border: 1px solid var(--frame-light) !important;
+  box-shadow: 0 15px 40px rgba(55,45,30,.045) !important;
+}
+
+/* SECTION DIVIDER */
+.section-kicker::after {
+  content: "";
+  display: block;
+  width: 35px;
+  height: 1px;
+  margin: 13px auto 0;
+  background: var(--frame-gold);
+}
+
+/* MOBILE FRAME REFINEMENT */
+@media(max-width:700px) {
+  .opening-content {
+    outline-offset: 3px !important;
+  }
+
+  .opening-content::before {
+    inset: 8px !important;
+  }
+
+  .opening-content::after {
+    inset: 13px !important;
+    background-size:
+      17px 1px, 1px 17px,
+      17px 1px, 1px 17px,
+      17px 1px, 1px 17px,
+      17px 1px, 1px 17px;
+  }
+
+  .event-panel::before {
+    inset: 7px;
+  }
+
+  .gallery-grid figure {
+    padding: 3px !important;
+  }
+}

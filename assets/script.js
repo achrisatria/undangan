@@ -405,29 +405,44 @@
   setPhoto('#couplePhoto', couplePhotoUrl);
   setPhoto('#bridePhoto', bridePhotoUrl);
   setPhoto('#groomPhoto', groomPhotoUrl);
-  if (data.musicUrl) {
+  if (Object.prototype.hasOwnProperty.call(data, 'musicUrl')) {
     const source = document.querySelector('#music source');
     const audioElement = document.getElementById('music');
     if (source && audioElement) {
-      source.src = data.musicUrl;
-      const cleanUrl = String(data.musicUrl).split('?')[0].toLowerCase();
-      const mime = cleanUrl.endsWith('.ogg') ? 'audio/ogg'
-        : cleanUrl.endsWith('.wav') ? 'audio/wav'
-        : cleanUrl.endsWith('.mp3') ? 'audio/mpeg' : '';
-      if (mime) source.type = mime;
-      else source.removeAttribute('type');
+      if (clean(data.musicUrl)) {
+        source.src = data.musicUrl;
+        const cleanUrl = String(data.musicUrl).split('?')[0].toLowerCase();
+        const mime = cleanUrl.endsWith('.ogg') ? 'audio/ogg'
+          : cleanUrl.endsWith('.wav') ? 'audio/wav'
+          : cleanUrl.endsWith('.mp3') ? 'audio/mpeg' : '';
+        if (mime) source.type = mime;
+        else source.removeAttribute('type');
+      } else {
+        source.removeAttribute('src');
+        source.removeAttribute('type');
+      }
       audioElement.load();
     }
   }
   const galleryRoot = document.getElementById('weddingGallery');
-  if (galleryRoot && Array.isArray(data.galleryImages) && data.galleryImages.length) {
+  if (galleryRoot && Array.isArray(data.galleryImages)) {
     galleryRoot.replaceChildren();
     data.galleryImages.filter(Boolean).slice(0, 3).forEach((url, index) => {
       const figure = document.createElement('figure');
       if (index === 0) figure.className = 'gallery-large';
-      const image = document.createElement('img'); image.src = url; image.alt = `Foto galeri ${index + 1}`;
-      figure.append(image); galleryRoot.append(figure);
+      const image = document.createElement('img');
+      image.src = url;
+      image.alt = `Foto galeri ${index + 1}`;
+      figure.append(image);
+      galleryRoot.append(figure);
     });
+    if (!data.galleryImages.filter(Boolean).length) {
+      galleryRoot.hidden = true;
+      galleryRoot.style.display = 'none';
+    } else {
+      galleryRoot.hidden = false;
+      galleryRoot.style.removeProperty('display');
+    }
   }
 
   // ALT FOTO OTOMATIS

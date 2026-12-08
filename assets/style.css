@@ -466,149 +466,202 @@ html{scroll-padding-top:68px}body{background:var(--me-bg)!important;color:var(--
 /* ===== END CONSOLIDATED: assets/design-polish.css ===== */
 
 
-/* ===== BEGIN CONSOLIDATED: assets/premium-layout-finish.css ===== */
-
-/* =========================================================
-   PREMIUM LAYOUT FINISH — lapisan akhir untuk konsistensi visual
-   Tidak mengganti komponen atau fungsi JavaScript yang sudah ada.
-   ========================================================= */
-:root {
-  --finish-content: 1040px;
-  --finish-reading: 720px;
-  --finish-radius: 4px;
+/* ===== FINAL DESIGN SYSTEM: readable ivory / olive / antique gold ===== */
+:root{
+  --finish-paper:#f7f5ef;
+  --finish-paper-alt:#eeece3;
+  --finish-card:#fffefa;
+  --finish-ink:#302f2a;
+  --finish-body:#56564e;
+  --finish-muted:#716f65;
+  --finish-olive:#465044;
+  --finish-olive-deep:#354033;
+  --finish-gold:#8d7a4e;
+  --finish-line:#dcd7c9;
+  --finish-reading:680px;
 }
-
-html { scroll-behavior: smooth; }
-body { min-width: 320px; }
-main { width: 100%; overflow: clip; }
-
-/* Ritme dan lebar konten */
-.section { width: 100%; margin-inline: auto; }
-.section > h2,
-.section > .section-kicker,
-.section > .eyebrow,
-.section > .intro,
-.section > .verse,
-.section > .verse-ref,
-.section > .announcement-note,
-.section > .gift-intro,
-.section > .gift-thanks,
-.section > .closing-ornament,
-.section > .closing-greeting,
-.section > .signature {
-  max-width: var(--finish-reading);
-  margin-inline: auto;
+html{scroll-behavior:smooth;scroll-padding-top:76px}
+body{background:var(--finish-paper);color:var(--finish-ink)}
+main{width:100%;overflow:clip}
+.section{width:100%;margin-inline:auto}
+.section p,.intro,.verse,.gift-intro,.closing p,.announcement-note{
+  color:var(--finish-body);
 }
-.section > h2 { text-wrap: balance; }
-.section p { text-wrap: pretty; }
-
-/* Foto dan panel */
-.main-photo,
-.portrait,
-.gallery-grid figure,
-.event-panel,
-.bank-card,
-.rsvp-card,
-.guestbook-card { border-radius: var(--finish-radius); }
-.main-photo img,
-.portrait img,
-.gallery-grid img { display: block; width: 100%; height: 100%; object-fit: cover; }
-.gallery-grid { align-items: stretch; }
-.gallery-grid figure { min-width: 0; }
-
-/* Informasi acara tetap mudah dibaca */
-.event-panel { width: min(100%, 650px); }
-.event-address { max-width: 42ch; margin-inline: auto; overflow-wrap: anywhere; }
-.map-button { display: inline-flex; align-items: center; justify-content: center; max-width: 100%; }
-
-/* Hadiah digital dan rekening */
-#bankList { width: min(100%, 650px); margin-inline: auto; }
-.bank-card { min-width: 0; overflow-wrap: anywhere; }
-.bank-heading { flex-wrap: wrap; }
-
-/* Form RSVP */
-.rsvp-grid { width: min(100%, 1000px); align-items: stretch; }
-.rsvp-card,
-.guestbook-card { min-width: 0; height: 100%; }
-.rsvp-card label { display: block; margin: 14px 0 6px; }
-.rsvp-card input,
-.rsvp-card select,
-.rsvp-card textarea {
-  display: block;
-  width: 100%;
-  max-width: 100%;
-  min-width: 0;
-  font: inherit;
+.section h2,.section h3{color:var(--finish-ink)}
+.section h2 i,.section h2 em{color:var(--finish-gold)}
+.section-kicker,.eyebrow,.date-label,.event-label{
+  color:var(--finish-olive)!important;
 }
-.rsvp-card textarea { resize: vertical; }
-.rsvp-submit,
-.open-button,
-.music-button,
-.map-button { cursor: pointer; }
-button:focus-visible,
-a:focus-visible,
-input:focus-visible,
-select:focus-visible,
-textarea:focus-visible {
-  outline: 2px solid #9a7b48;
-  outline-offset: 3px;
+.section-kicker span{color:var(--finish-gold)!important}
+
+/* Cover: names are three tightly spaced rows, never separated by <br> margins. */
+.opening{background:#eae8df}
+.opening-photo{opacity:.16;filter:blur(1px)}
+.opening-shade{
+  background:linear-gradient(180deg,rgba(247,245,239,.82),rgba(247,245,239,.94))!important;
 }
-
-/* Teks panjang tidak boleh merusak lebar layar */
-.names,
-.person h3,
-.person p,
-.guest-name,
-.signature,
-#guestbookList,
-#rsvpStatus { overflow-wrap: anywhere; }
-
-@media (max-width: 700px) {
-  .section { padding-left: 22px; padding-right: 22px; }
-  .main-photo { width: min(88%, 430px); }
-  .people { min-width: 0; }
-  .person { min-width: 0; }
-  .gallery-grid { min-width: 0; }
-  .rsvp-grid { grid-template-columns: minmax(0, 1fr); }
-  .rsvp-card,
-  .guestbook-card { width: 100%; }
-  .bank-card { padding: 22px 18px; }
+.opening-content{
+  width:min(100%,430px);
+  min-height:0;
+  padding:clamp(36px,6vh,58px) clamp(24px,7vw,48px);
+  color:var(--finish-ink);
+  background:rgba(255,254,250,.97)!important;
+  border:1px solid var(--finish-line)!important;
+  box-shadow:0 18px 48px rgba(42,41,34,.07)!important;
+  backdrop-filter:none;
 }
-
-@media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
-  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+.opening-content:before{inset:8px;border:1px solid #ebe6d9!important}
+.opening-content:after{color:#b3a47e!important}
+.smallcaps{color:var(--finish-gold)!important}
+.ornament{color:var(--finish-gold)!important}
+.opening h1{
+  display:grid!important;
+  grid-template-columns:1fr;
+  justify-items:center;
+  gap:0;
+  width:100%;
+  margin:0!important;
+  color:var(--finish-ink)!important;
+  font:400 clamp(40px,10vw,58px)/.98 var(--serif)!important;
+  letter-spacing:.01em!important;
 }
-
-
-/* ===== END CONSOLIDATED: assets/premium-layout-finish.css ===== */
-
-/* ===== FIX: tighter name-and-ampersand spacing on invitation cover ===== */
-#opening .opening-content h1{
-  display:flex!important;
-  flex-direction:column!important;
-  align-items:center!important;
-  justify-content:center!important;
-  gap:0!important;
+.opening h1 span{
+  display:block!important;
   line-height:1!important;
   margin:0!important;
 }
-#opening .opening-content h1 > span{
+.opening h1 i{
   display:block!important;
-  line-height:1.02!important;
-  margin:0!important;
-}
-#opening .opening-content h1 > i{
-  display:block!important;
-  font-size:.36em!important;
+  margin:2px 0 3px!important;
+  color:var(--finish-gold)!important;
+  font-size:.35em!important;
   font-style:italic!important;
   line-height:1!important;
-  margin:-1px 0 1px!important;
-  padding:0!important;
 }
-#opening .opening-content h1 > br{display:none!important}
-@media(max-width:420px){
-  #opening .opening-content h1{font-size:clamp(37px,10.5vw,48px)!important}
-  #opening .opening-content h1 > i{font-size:.34em!important}
+.opening-date,.to-label{color:var(--finish-muted)!important}
+.guest-name{color:var(--finish-ink)!important}
+.open-button{
+  background:var(--finish-olive-deep)!important;
+  border:1px solid var(--finish-olive-deep)!important;
+  color:#fffefa!important;
+}
+.open-button:hover{background:var(--finish-olive)!important}
+.opening-note{color:var(--finish-muted)!important}
+
+/* Main navigation and readable body copy */
+.navigation{
+  background:rgba(250,249,245,.97)!important;
+  border-bottom:1px solid var(--finish-line)!important;
+}
+.monogram{color:var(--finish-ink)!important}
+.music-button{
+  color:var(--finish-olive-deep)!important;
+  border-color:#c9c4b5!important;
+}
+.hero{background:linear-gradient(180deg,#fbfaf6 0%,var(--finish-paper) 100%)!important}
+.intro,.verse,.gift-intro,.gift-thanks{color:var(--finish-body)!important}
+.names{
+  color:var(--finish-ink)!important;
+  flex-wrap:nowrap!important;
+  gap:clamp(5px,1.4vw,12px)!important;
+  letter-spacing:-.035em!important;
+}
+.names em{color:var(--finish-gold)!important;flex:0 0 auto}
+.person h3{color:var(--finish-ink)!important}
+.person p{color:var(--finish-muted)!important}
+
+/* Event panel: strong contrast, restrained frame, no washed-out text */
+.event-panel{
+  width:min(100%,650px);
+  background:var(--finish-card)!important;
+  border:1px solid var(--finish-line)!important;
+  border-radius:3px!important;
+  box-shadow:0 12px 34px rgba(42,41,34,.045)!important;
+  color:var(--finish-ink)!important;
+}
+.event-panel h2,.event-panel h3,.event-panel .event-date{
+  color:var(--finish-ink)!important;
+}
+.event-panel p,.event-panel .event-address,.event-panel .event-time{
+  color:var(--finish-body)!important;
+}
+.event-panel .event-label{color:var(--finish-olive)!important}
+.event-panel .map-button{
+  background:var(--finish-olive-deep)!important;
+  border-color:var(--finish-olive-deep)!important;
+  color:#fffefa!important;
+}
+.countdown>div{
+  background:var(--finish-card)!important;
+  border:1px solid #e5e1d7!important;
+}
+.countdown b{color:var(--finish-ink)!important}
+.countdown span{color:var(--finish-muted)!important}
+
+/* Sections use a calm light palette; dark sections are no longer muddy. */
+.couple,.gallery,.closing{background:var(--finish-paper-alt)!important;color:var(--finish-ink)!important}
+.couple p,.gallery p,.closing p{color:var(--finish-body)!important}
+.couple h2,.gallery h2,.closing h2{color:var(--finish-ink)!important}
+.couple h2 i,.gallery h2 i,.closing h2 i{color:var(--finish-gold)!important}
+.closing-greeting{color:var(--finish-olive)!important}
+.signature{color:var(--finish-gold)!important}
+.gift,.announcement,.rsvp-section{background:var(--finish-paper)!important}
+.event-panel,.bank-card,.rsvp-card,.guestbook-card{
+  border:1px solid var(--finish-line)!important;
+  border-radius:3px!important;
+  box-shadow:0 10px 28px rgba(42,41,34,.04)!important;
+}
+.bank-card,.rsvp-card,.guestbook-card{background:var(--finish-card)!important}
+.bank-card,.bank-card *{color:var(--finish-ink)}
+.rsvp-card h3,.guestbook-card h3{color:var(--finish-ink)!important}
+.rsvp-card label{color:var(--finish-body)!important}
+.rsvp-card input,.rsvp-card select,.rsvp-card textarea{
+  color:var(--finish-ink)!important;
+  background:#fffefa!important;
+  border:1px solid #d8d3c6!important;
+  border-radius:2px!important;
+}
+.rsvp-card input::placeholder,.rsvp-card textarea::placeholder{color:#858277!important}
+.rsvp-card input:focus,.rsvp-card select:focus,.rsvp-card textarea:focus{
+  border-color:var(--finish-gold)!important;
+  box-shadow:0 0 0 2px rgba(141,122,78,.12)!important;
+}
+.rsvp-submit{
+  background:var(--finish-olive-deep)!important;
+  border:1px solid var(--finish-olive-deep)!important;
+  color:#fffefa!important;
+}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{
+  outline:2px solid var(--finish-gold);
+  outline-offset:3px;
+}
+.section p{max-width:var(--finish-reading);margin-left:auto;margin-right:auto;text-wrap:pretty}
+.event-address{max-width:42ch;margin-inline:auto;overflow-wrap:anywhere}
+#bankList{width:min(100%,650px);margin-inline:auto}
+.rsvp-grid{width:min(100%,1000px);align-items:stretch}
+.rsvp-card,.guestbook-card{min-width:0;height:100%}
+.rsvp-card input,.rsvp-card select,.rsvp-card textarea{display:block;width:100%;max-width:100%;min-width:0;font:inherit}
+.rsvp-card textarea{resize:vertical}
+@media(max-width:700px){
+  .opening{padding:18px!important}
+  .opening-content{width:min(100%,390px)!important;padding:38px 24px!important}
+  .opening h1{font-size:clamp(39px,10.5vw,53px)!important}
+  .opening-date{margin:18px 0 23px!important}
+  .section{padding-left:22px!important;padding-right:22px!important}
+  .couple,.announcement,.gallery,.gift,.closing,.rsvp-section{padding-top:68px!important;padding-bottom:76px!important}
+  .event-panel{padding:34px 20px!important}
+  .rsvp-grid{grid-template-columns:minmax(0,1fr)!important;gap:14px!important}
+  .rsvp-card,.guestbook-card{width:100%;padding:22px 18px!important}
+  .gallery-grid{grid-template-columns:1fr 1fr!important;gap:9px!important}
+  .gallery-grid .gallery-large{grid-column:1/-1!important;height:260px!important}
+}
+@media(max-width:380px){
+  .opening-content{padding:32px 18px!important}
+  .opening h1{font-size:38px!important}
+  .names{font-size:clamp(30px,8vw,38px)!important;gap:4px!important}
+}
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
 

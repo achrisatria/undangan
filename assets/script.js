@@ -440,6 +440,58 @@
       coverImage.hidden = true;
     }
   }
+
+  // Apply independent background images to each interior invitation section.
+  const sectionBackgrounds = data.sectionBackgrounds && typeof data.sectionBackgrounds === 'object'
+    ? data.sectionBackgrounds : {};
+  const sectionBackgroundTargets = [
+    ['hero','.hero.section'],
+    ['couple','.couple.section'],
+    ['announcement','.announcement.section'],
+    ['gallery','.gallery.section'],
+    ['gift','.gift.section'],
+    ['rsvp-section','.rsvp-section.section'],
+    ['closing','.closing.section']
+  ];
+  sectionBackgroundTargets.forEach(([key,selector])=>{
+    const section=document.querySelector(selector);
+    if(!section)return;
+    let layer=section.querySelector(':scope > .section-background-layer');
+    if(!layer){
+      layer=document.createElement('div');
+      layer.className='section-background-layer';
+      layer.setAttribute('aria-hidden','true');
+      section.prepend(layer);
+    }
+    const settings=sectionBackgrounds[key]&&typeof sectionBackgrounds[key]==='object'?sectionBackgrounds[key]:{};
+    const url=clean(settings.url);
+    if(!url){
+      layer.replaceChildren();
+      layer.style.display='none';
+      return;
+    }
+    layer.style.display='block';
+    let image=layer.querySelector('img');
+    if(!image){
+      image=document.createElement('img');
+      image.alt='';
+      image.loading='lazy';
+      layer.append(image);
+    }
+    if(image.src!==url){
+      image.src=url;
+      image.onerror=()=>console.error(`Gagal memuat background bagian ${key}:`,url);
+    }
+    const opacityValue=Number(settings.opacity??100);
+    const opacity=Number.isFinite(opacityValue)?Math.max(0,Math.min(100,opacityValue)):100;
+    const position=['left','center','right'].includes(settings.position)?settings.position:'center';
+    const zoomValue=Number(settings.zoom??100);
+    const zoom=Number.isFinite(zoomValue)?Math.max(100,Math.min(200,zoomValue)):100;
+    image.style.opacity=String(opacity/100);
+    image.style.objectPosition=`${position} center`;
+    image.style.transform=`scale(${zoom/100})`;
+  });
+
   const setPhoto = (selector, url) => {
     const img = document.querySelector(selector);
     if (img && url) img.src = url;

@@ -595,7 +595,7 @@ html{scroll-padding-top:68px}body{background:var(--me-bg)!important;color:var(--
 @media(max-width:700px){
   .opening{padding:18px!important}
   .opening-content{
-    flex:0 1 600px!important;
+    flex:0 1 390px!important;
     width:min(100%,390px)!important;
     padding:38px 24px!important;
   }
@@ -606,3 +606,17 @@ html{scroll-padding-top:68px}body{background:var(--me-bg)!important;color:var(--
   .opening-content h1 span{font-size:1em!important}
   .opening-content h1 i{font-size:.58em!important}
 }
+
+
+/* ===== PER-SECTION BACKGROUNDS: independently managed from admin ===== */
+.section{position:relative!important;isolation:isolate}
+.section>.section-background-layer{
+  position:absolute!important;inset:0!important;z-index:0!important;
+  display:block;overflow:hidden!important;pointer-events:none!important;
+}
+.section>.section-background-layer img{
+  position:absolute!important;inset:0!important;width:100%!important;height:100%!important;
+  object-fit:cover!important;object-position:center center;transform-origin:center center!important;
+  max-width:none!important;border:0!important;border-radius:0!important;filter:none!important;
+}
+.section>.section-background-layer~*{position:relative;z-index:1}

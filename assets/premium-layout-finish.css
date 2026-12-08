@@ -1,0 +1,111 @@
+/* =========================================================
+   PREMIUM LAYOUT FINISH — lapisan akhir untuk konsistensi visual
+   Tidak mengganti komponen atau fungsi JavaScript yang sudah ada.
+   ========================================================= */
+:root {
+  --finish-content: 1040px;
+  --finish-reading: 720px;
+  --finish-radius: 4px;
+}
+
+html { scroll-behavior: smooth; }
+body { min-width: 320px; }
+main { width: 100%; overflow: clip; }
+
+/* Ritme dan lebar konten */
+.section { width: 100%; margin-inline: auto; }
+.section > h2,
+.section > .section-kicker,
+.section > .eyebrow,
+.section > .intro,
+.section > .verse,
+.section > .verse-ref,
+.section > .announcement-note,
+.section > .gift-intro,
+.section > .gift-thanks,
+.section > .closing-ornament,
+.section > .closing-greeting,
+.section > .signature {
+  max-width: var(--finish-reading);
+  margin-inline: auto;
+}
+.section > h2 { text-wrap: balance; }
+.section p { text-wrap: pretty; }
+
+/* Foto dan panel */
+.main-photo,
+.portrait,
+.gallery-grid figure,
+.event-panel,
+.bank-card,
+.rsvp-card,
+.guestbook-card { border-radius: var(--finish-radius); }
+.main-photo img,
+.portrait img,
+.gallery-grid img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.gallery-grid { align-items: stretch; }
+.gallery-grid figure { min-width: 0; }
+
+/* Informasi acara tetap mudah dibaca */
+.event-panel { width: min(100%, 650px); }
+.event-address { max-width: 42ch; margin-inline: auto; overflow-wrap: anywhere; }
+.map-button { display: inline-flex; align-items: center; justify-content: center; max-width: 100%; }
+
+/* Hadiah digital dan rekening */
+#bankList { width: min(100%, 650px); margin-inline: auto; }
+.bank-card { min-width: 0; overflow-wrap: anywhere; }
+.bank-heading { flex-wrap: wrap; }
+
+/* Form RSVP */
+.rsvp-grid { width: min(100%, 1000px); align-items: stretch; }
+.rsvp-card,
+.guestbook-card { min-width: 0; height: 100%; }
+.rsvp-card label { display: block; margin: 14px 0 6px; }
+.rsvp-card input,
+.rsvp-card select,
+.rsvp-card textarea {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  font: inherit;
+}
+.rsvp-card textarea { resize: vertical; }
+.rsvp-submit,
+.open-button,
+.music-button,
+.map-button { cursor: pointer; }
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid #9a7b48;
+  outline-offset: 3px;
+}
+
+/* Teks panjang tidak boleh merusak lebar layar */
+.names,
+.person h3,
+.person p,
+.guest-name,
+.signature,
+#guestbookList,
+#rsvpStatus { overflow-wrap: anywhere; }
+
+@media (max-width: 700px) {
+  .section { padding-left: 22px; padding-right: 22px; }
+  .main-photo { width: min(88%, 430px); }
+  .people { min-width: 0; }
+  .person { min-width: 0; }
+  .gallery-grid { min-width: 0; }
+  .rsvp-grid { grid-template-columns: minmax(0, 1fr); }
+  .rsvp-card,
+  .guestbook-card { width: 100%; }
+  .bank-card { padding: 22px 18px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}

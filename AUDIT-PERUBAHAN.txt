@@ -1,0 +1,27 @@
+AUDIT DAN PERUBAHAN — VERSI PREMIUM REFINED
+
+Yang dikerjakan:
+- Menambahkan assets/premium-layout-finish.css sebagai lapisan CSS terakhir.
+- Merapikan konsistensi lebar konten, foto, panel acara, rekening, dan kartu RSVP/buku tamu.
+- Memastikan input formulir mengisi lebar kartu dan tidak meluber di layar kecil.
+- Menambahkan focus-visible agar navigasi keyboard lebih jelas.
+- Menambahkan penanganan prefers-reduced-motion.
+- Mempertahankan tiga stylesheet asli dan seluruh file JavaScript/konfigurasi/admin/Supabase tanpa perubahan.
+
+Hasil pemeriksaan statis:
+- Semua referensi lokal dari index.html ke CSS, JS, audio, dan gambar ditemukan di arsip.
+- Semua ID yang dicari oleh assets/script.js tersedia di index.html.
+- RSVP dan buku tamu tetap dihubungkan melalui assets/data-loader.js.
+- Supabase tetap memakai konfigurasi yang sudah ada di config.js.
+
+Catatan yang perlu ditindaklanjuti sebelum produksi:
+1. config.js memiliki theme: "rustic", tetapi properti theme tidak digunakan oleh stylesheet/JavaScript yang diperiksa. Instruksi template menyebut Minimalis Elegan sebagai tema default. Jangan menganggap nilai theme tersebut mengganti desain secara otomatis.
+2. eventDateISO masih kosong dan waktu akad belum ditentukan. Hitung mundur memang tidak dapat diaktifkan secara akurat sebelum tanggal+jam ISO diisi.
+3. PETUNJUK.txt dan PETUNJUK-DATA.txt memberi arahan berbeda mengenai ekstensi foto SVG/JPG. Saat mengganti foto, samakan nama file di HTML/config dengan file yang benar-benar diunggah.
+4. Belum dilakukan uji visual lintas-browser atau uji koneksi Supabase langsung. Lakukan preview di HP dan desktop sebelum mengganti versi live.
+5. Untuk keamanan, jangan pernah menaruh Supabase Secret/Service Role Key di file frontend. Gunakan hanya publishable/anon key dan kebijakan RLS yang sesuai.
+
+File yang sengaja tidak diubah:
+- assets/script.js, assets/guestbook.js, assets/data-loader.js
+- admin/*, config.js, dan kedua file SQL Supabase
+- assets/style.css, assets/minimalis-elegan.css, assets/design-polish.css

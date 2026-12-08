@@ -408,6 +408,12 @@
     } else {
       coverLayer.style.removeProperty('background-image');
     }
+    const rawOpacity = Number(data.coverPhotoOpacity ?? 100);
+    const coverOpacity = Number.isFinite(rawOpacity) ? Math.max(0, Math.min(100, rawOpacity)) : 100;
+    const coverPosition = ['left','center','right'].includes(data.coverPhotoPosition)
+      ? data.coverPhotoPosition : 'center';
+    coverLayer.style.setProperty('opacity', String(coverOpacity / 100), 'important');
+    coverLayer.style.setProperty('background-position', `${coverPosition} center`, 'important');
   }
   const setPhoto = (selector, url) => {
     const img = document.querySelector(selector);

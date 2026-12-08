@@ -465,17 +465,14 @@ html{scroll-padding-top:68px}body{background:var(--me-bg)!important;color:var(--
 
 /* ===== END CONSOLIDATED: assets/design-polish.css ===== */
 
-
-/* ===== FIXED COVER OVERLAY: keep it out of document flow after opening ===== */
+/* ===== AUTHORITATIVE COVER LAYOUT AND BACKGROUND IMAGE ===== */
 .opening{
   position:fixed!important;
   inset:0!important;
   z-index:1000!important;
-  display:grid!important;
-  grid-template-columns:minmax(0,1fr)!important;
-  grid-template-rows:minmax(0,1fr)!important;
-  place-items:center!important;
-  gap:0!important;
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
   width:100%!important;
   height:100vh!important;
   height:100dvh!important;
@@ -486,7 +483,6 @@ html{scroll-padding-top:68px}body{background:var(--me-bg)!important;color:var(--
   overflow:hidden!important;
   isolation:isolate!important;
   background:#e9e6dc!important;
-  transition:opacity .75s ease,visibility .75s ease!important;
 }
 .opening.closed{
   opacity:0!important;
@@ -500,42 +496,96 @@ html{scroll-padding-top:68px}body{background:var(--me-bg)!important;color:var(--
   display:block!important;
   width:100%!important;
   height:100%!important;
-  min-height:0!important;
   margin:0!important;
-  border:0!important;
-  border-radius:0!important;
-  background-color:transparent!important;
-  background-repeat:no-repeat!important;
-  background-position:center center!important;
-  background-size:cover!important;
+  padding:0!important;
+  overflow:hidden!important;
+  background:transparent!important;
+  opacity:1!important;
   filter:none!important;
   transform:none!important;
+}
+.opening-photo img.cover-background-image{
+  position:absolute!important;
+  inset:0!important;
+  display:block!important;
+  width:100%!important;
+  height:100%!important;
+  max-width:none!important;
+  max-height:none!important;
+  object-fit:cover!important;
+  object-position:center center;
+  opacity:1;
+  transform:scale(1);
+  transform-origin:center center!important;
+  filter:none!important;
+  transition:opacity .18s ease,transform .18s ease!important;
+}
+.opening-photo img.cover-background-image[hidden]{
+  display:none!important;
 }
 .opening-shade{
   position:absolute!important;
   inset:0!important;
   z-index:1!important;
   display:block!important;
-  background:rgba(247,245,239,.12)!important;
+  background:rgba(247,245,239,.10)!important;
+  pointer-events:none!important;
 }
 .opening-content{
   position:relative!important;
   z-index:2!important;
-  grid-column:1!important;
-  grid-row:1!important;
+  flex:0 1 430px!important;
   width:min(100%,430px)!important;
   max-width:430px!important;
   max-height:calc(100dvh - 40px)!important;
   overflow:auto!important;
-  margin:0 auto!important;
-  background:rgba(255,254,250,.72)!important;
-  border:1px solid rgba(222,217,204,.9)!important;
+  margin:0!important;
+  background:rgba(255,254,250,.70)!important;
+  border:1px solid rgba(222,217,204,.92)!important;
   box-shadow:0 16px 42px rgba(42,41,34,.10)!important;
   backdrop-filter:blur(2px)!important;
   -webkit-backdrop-filter:blur(2px)!important;
 }
+
+/* Keep the two names close, with a small centered ampersand between them. */
+.opening-content h1{
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:center!important;
+  justify-content:center!important;
+  gap:0!important;
+  width:100%!important;
+  margin:0!important;
+  padding:0!important;
+  font-size:clamp(40px,10vw,58px)!important;
+  line-height:1!important;
+  letter-spacing:.01em!important;
+  text-align:center!important;
+}
+.opening-content h1 br{display:none!important}
+.opening-content h1 span{
+  display:block!important;
+  margin:0!important;
+  padding:0!important;
+  line-height:1.02!important;
+}
+.opening-content h1 i{
+  display:block!important;
+  margin:0!important;
+  padding:0!important;
+  font-size:.30em!important;
+  font-style:normal!important;
+  font-weight:400!important;
+  line-height:1!important;
+  letter-spacing:0!important;
+  color:#806b3f!important;
+}
 @media(max-width:700px){
   .opening{padding:18px!important}
-  .opening-content{width:min(100%,390px)!important;padding:38px 24px!important}
+  .opening-content{
+    flex:0 1 390px!important;
+    width:min(100%,390px)!important;
+    padding:38px 24px!important;
+  }
+  .opening-content h1{font-size:clamp(39px,10.5vw,53px)!important}
 }
-

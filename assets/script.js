@@ -403,21 +403,42 @@
   const groomPhotoUrl = clean(data.groomPhoto);
   const coverLayer = document.querySelector('.opening-photo');
   if (coverLayer) {
-    if (coverPhoto) {
-      coverLayer.style.backgroundImage = `url(\"${coverPhoto.replace(/[\"\\]/g, '')}\")`;
-    } else {
-      coverLayer.style.removeProperty('background-image');
+    let coverImage = coverLayer.querySelector('img.cover-background-image');
+    if (!coverImage) {
+      coverImage = document.createElement('img');
+      coverImage.className = 'cover-background-image';
+      coverImage.alt = '';
+      coverImage.setAttribute('aria-hidden', 'true');
+      coverLayer.replaceChildren(coverImage);
     }
+
     const rawOpacity = Number(data.coverPhotoOpacity ?? 100);
     const coverOpacity = Number.isFinite(rawOpacity) ? Math.max(0, Math.min(100, rawOpacity)) : 100;
     const coverPosition = ['left','center','right'].includes(data.coverPhotoPosition)
       ? data.coverPhotoPosition : 'center';
     const rawZoom = Number(data.coverPhotoZoom ?? 100);
     const coverZoom = Number.isFinite(rawZoom) ? Math.max(100, Math.min(200, rawZoom)) : 100;
-    coverLayer.style.setProperty('opacity', String(coverOpacity / 100), 'important');
-    coverLayer.style.setProperty('background-position', `${coverPosition} center`, 'important');
-    coverLayer.style.setProperty('background-size', coverZoom === 100 ? 'cover' : `${coverZoom}% ${coverZoom}%`, 'important');
-    coverLayer.style.setProperty('transform', 'none', 'important');
+
+    coverImage.style.opacity = String(coverOpacity / 100);
+    coverImage.style.objectPosition = `${coverPosition} center`;
+    coverImage.style.transform = `scale(${coverZoom / 100})`;
+
+    if (coverPhoto) {
+      if (coverImage.src !== coverPhoto) coverImage.src = coverPhoto;
+      coverImage.hidden = false;
+      coverImage.onerror = () => {
+        console.error('Gagal memuat Foto background halaman pembuka:', coverPhoto);
+        coverImage.hidden = true;
+        coverLayer.dataset.imageError = 'true';
+      };
+      coverImage.onload = () => {
+        delete coverLayer.dataset.imageError;
+        coverImage.hidden = false;
+      };
+    } else {
+      coverImage.removeAttribute('src');
+      coverImage.hidden = true;
+    }
   }
   const setPhoto = (selector, url) => {
     const img = document.querySelector(selector);

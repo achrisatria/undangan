@@ -1,0 +1,1 @@
+User-agent: *\nAllow: /\n\nSitemap: https://wedding-invitation-fs.vercel.app/sitemap.xml\n

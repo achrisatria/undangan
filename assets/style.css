@@ -437,7 +437,7 @@ html{scroll-padding-top:68px}body{background:var(--me-bg)!important;color:var(--
 .open-button{display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:16px!important;min-width:180px!important;margin:8px 0 0!important;padding:15px 24px!important;border:1px solid var(--me-ink)!important;border-radius:0!important;background:var(--me-ink)!important;color:#fff!important;font:600 9px var(--me-sans)!important;letter-spacing:.16em!important;text-transform:uppercase!important}
 .open-button:hover{background:var(--me-gold)!important;border-color:var(--me-gold)!important;transform:translateY(-2px)}.opening-note{font:italic 15px/1.5 var(--me-serif)!important;letter-spacing:0!important;color:var(--me-muted)!important;margin:22px 0 0!important}
 /* Main invitation */
-.navigation{background:rgba(250,248,243,.94)!important;border-bottom:1px solid var(--me-line)!important}
+.navigation{background:rgb(241 237 229)!important;border-bottom:1px solid var(--me-line)!important}
 .section{width:100%!important}.hero{padding-top:88px!important;padding-bottom:100px!important}.hero .intro{max-width:440px!important}.main-photo{width:min(76%,480px)!important;height:clamp(320px,56vw,560px)!important;border-radius:48% 48% 3px 3px!important;box-shadow:0 20px 55px rgba(53,43,28,.09)!important}
 .names{display:flex!important;flex-wrap:wrap!important;justify-content:center!important;align-items:baseline!important;gap:8px 14px!important;color:var(--me-ink)!important}.names em{font-size:.65em!important}
 .couple,.gallery,.closing{background:var(--me-soft)!important}.couple,.announcement,.gallery,.gift,.closing,.rsvp-section{padding-top:88px!important;padding-bottom:96px!important}

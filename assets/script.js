@@ -401,7 +401,7 @@
   const galleryRoot = document.getElementById('weddingGallery');
   if (galleryRoot && Array.isArray(data.galleryImages) && data.galleryImages.length) {
     galleryRoot.replaceChildren();
-    data.galleryImages.filter(Boolean).forEach((url, index) => {
+    data.galleryImages.filter(Boolean).slice(0, 3).forEach((url, index) => {
       const figure = document.createElement('figure');
       if (index === 0) figure.className = 'gallery-large';
       const image = document.createElement('img'); image.src = url; image.alt = `Foto galeri ${index + 1}`;

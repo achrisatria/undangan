@@ -1,0 +1,5 @@
+TEMA UTAMA WEBSITE: MINIMALIS ELEGAN – IVORY GOLD
+
+Tema ini aktif secara default. Tidak perlu menambahkan parameter ?tema=minimalis pada alamat website.
+
+Galeri dibatasi maksimal 3 foto dan dapat dikelola melalui halaman admin. Fitur RSVP, buku tamu, hadiah digital, dan integrasi Supabase tetap menggunakan konfigurasi proyek yang sudah ada.

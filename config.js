@@ -43,8 +43,8 @@ window.INVITATION = {
   quote: "Dan di antara tanda-tanda kekuasaan-Nya ialah Dia menciptakan pasangan-pasangan untukmu...",
   quoteReference: "QS. Ar-Rum: 21",
   // Tahap 7 — RSVP & Buku Tamu (isi setelah membuat project Supabase)
-  supabaseUrl: "https://PROJECT-REF.supabase.co",
-  supabaseAnonKey: "ISI_PUBLISHABLE_KEY_SUPABASE_DI_SINI",
+  supabaseUrl: "https://ajuedbojptgutfefszwt.supabase.co",
+  supabaseAnonKey: "sb_publishable_PUXuM73tX_AQ7dWg3ay6sw_2V3RqZWu",
   invitationId: "fachri-syahrifah-2026",
   enableRSVP: true,
   enableGuestbook: true,

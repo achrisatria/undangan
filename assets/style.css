@@ -310,7 +310,7 @@ img{max-width:100%}
 .event-panel h3{color:#302e27;line-height:1.3}
 .event-panel p{color:#575349;line-height:1.9}
 .event-address{color:#39372f!important;line-height:1.75!important}
-.map-button{background:#29372f;color:#fffefa;border-color:#a98750}
+.map-button{background:#ededda;color:#fffefa;border-color:#a98750}
 .countdown-title{color:#765c32;margin-top:clamp(42px,5vw,58px)}
 .countdown{gap:clamp(9px,1.5vw,15px)}
 .countdown div{width:clamp(76px,9vw,92px);min-height:88px;background:#fffefa;border-color:#d8c7aa}

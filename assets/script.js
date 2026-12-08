@@ -441,7 +441,8 @@
     }
   }
 
-  // Apply independent background images to each interior invitation section.
+  // Apply independent section backgrounds. Hide the old CSS background immediately,
+  // then reveal the optimized image as soon as the new file is ready.
   const sectionBackgrounds = data.sectionBackgrounds && typeof data.sectionBackgrounds === 'object'
     ? data.sectionBackgrounds : {};
   const sectionBackgroundTargets = [
@@ -468,28 +469,44 @@
     if(!url){
       layer.replaceChildren();
       layer.style.display='none';
+      section.classList.remove('has-custom-section-background');
       return;
     }
+    section.classList.add('has-custom-section-background');
     layer.style.display='block';
-    let image=layer.querySelector('img');
-    if(!image){
-      image=document.createElement('img');
-      image.alt='';
-      image.loading='lazy';
-      layer.append(image);
-    }
-    if(image.src!==url){
-      image.src=url;
-      image.onerror=()=>console.error(`Gagal memuat background bagian ${key}:`,url);
-    }
+    layer.style.backgroundColor='#f1eee6';
     const opacityValue=Number(settings.opacity??100);
     const opacity=Number.isFinite(opacityValue)?Math.max(0,Math.min(100,opacityValue)):100;
     const position=['left','center','right'].includes(settings.position)?settings.position:'center';
     const zoomValue=Number(settings.zoom??100);
     const zoom=Number.isFinite(zoomValue)?Math.max(100,Math.min(200,zoomValue)):100;
-    image.style.opacity=String(opacity/100);
-    image.style.objectPosition=`${position} center`;
-    image.style.transform=`scale(${zoom/100})`;
+    let image=layer.querySelector('img');
+    if(image?.dataset.sourceUrl===url){
+      image.style.opacity=String(opacity/100);
+      image.style.objectPosition=`${position} center`;
+      image.style.transform=`scale(${zoom/100})`;
+      return;
+    }
+    // Do not leave the old image visible while the new one is downloading.
+    layer.replaceChildren();
+    const nextImage=new Image();
+    nextImage.alt='';
+    nextImage.decoding='async';
+    nextImage.fetchPriority='high';
+    nextImage.style.opacity=String(opacity/100);
+    nextImage.style.objectPosition=`${position} center`;
+    nextImage.style.transform=`scale(${zoom/100})`;
+    nextImage.dataset.sourceUrl=url;
+    nextImage.onload=()=>{
+      layer.replaceChildren(nextImage);
+      layer.style.backgroundColor='transparent';
+    };
+    nextImage.onerror=()=>{
+      layer.replaceChildren();
+      layer.style.backgroundColor='#f1eee6';
+      console.error(`Gagal memuat background bagian ${key}:`,url);
+    };
+    nextImage.src=url;
   });
 
   const setPhoto = (selector, url) => {

@@ -94,7 +94,7 @@ a{color:inherit}
 .event-address{margin-top:20px!important;color:#555548!important;font:20px/1.6 var(--serif)!important}
 .thin-line{width:54px;height:1px;margin:20px auto;background:#d9c9a8}
 .map-button{display:inline-flex;align-items:center;justify-content:center;max-width:100%;margin-top:20px;padding:13px 20px;border:1px solid #b79a68;background:var(--forest);color:#fffdf7;text-decoration:none;font:700 9px var(--sans);letter-spacing:1.25px;transition:.2s}
-.map-button:hover{background:#fffde6;transform:translateY(-2px)}
+.map-button:hover{background:#3b4a3e;transform:translateY(-2px)}
 .countdown-title{margin:45px auto 14px;color:#9b835c;font:700 9px var(--sans);letter-spacing:2.8px}
 .countdown{display:flex;justify-content:center;flex-wrap:wrap;gap:12px;margin:16px auto 0}
 .countdown div{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;width:78px;min-height:82px;padding:10px 6px;border:1px solid #e1d6c4;background:rgba(255,254,250,.7)}
@@ -310,7 +310,7 @@ img{max-width:100%}
 .event-panel h3{color:#302e27;line-height:1.3}
 .event-panel p{color:#575349;line-height:1.9}
 .event-address{color:#39372f!important;line-height:1.75!important}
-.map-button{background:#ededda;color:#fffefa;border-color:#a98750}
+.map-button{background:#29372f;color:#fffefa;border-color:#a98750}
 .countdown-title{color:#765c32;margin-top:clamp(42px,5vw,58px)}
 .countdown{gap:clamp(9px,1.5vw,15px)}
 .countdown div{width:clamp(76px,9vw,92px);min-height:88px;background:#fffefa;border-color:#d8c7aa}
@@ -595,7 +595,7 @@ html{scroll-padding-top:68px}body{background:var(--me-bg)!important;color:var(--
 @media(max-width:700px){
   .opening{padding:18px!important}
   .opening-content{
-    flex:0 1 600px!important;
+    flex:0 1 390px!important;
     width:min(100%,390px)!important;
     padding:38px 24px!important;
   }
@@ -620,3 +620,16 @@ html{scroll-padding-top:68px}body{background:var(--me-bg)!important;color:var(--
   max-width:none!important;border:0!important;border-radius:0!important;filter:none!important;
 }
 .section>.section-background-layer~*{position:relative;z-index:1}
+
+
+/* Performance and fallback for custom section backgrounds */
+.section.has-custom-section-background{background-image:none!important}
+.section>.section-background-layer{
+  background-color:#f1eee6;
+  contain:paint;
+  pointer-events:none!important;
+}
+.section>.section-background-layer img{
+  display:block;
+  will-change:opacity,transform;
+}

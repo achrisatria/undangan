@@ -441,8 +441,8 @@
     }
   }
 
-  // Apply independent section backgrounds. Hide the old CSS background immediately,
-  // then reveal the optimized image as soon as the new file is ready.
+  // Load section backgrounds only when their sections approach the viewport.
+  // This avoids downloading every large background during the initial page load.
   const sectionBackgrounds = data.sectionBackgrounds && typeof data.sectionBackgrounds === 'object'
     ? data.sectionBackgrounds : {};
   const sectionBackgroundTargets = [
@@ -454,16 +454,7 @@
     ['rsvp-section','.rsvp-section.section'],
     ['closing','.closing.section']
   ];
-  sectionBackgroundTargets.forEach(([key,selector])=>{
-    const section=document.querySelector(selector);
-    if(!section)return;
-    let layer=section.querySelector(':scope > .section-background-layer');
-    if(!layer){
-      layer=document.createElement('div');
-      layer.className='section-background-layer';
-      layer.setAttribute('aria-hidden','true');
-      section.prepend(layer);
-    }
+  const applySectionBackground = (key, section, layer) => {
     const settings=sectionBackgrounds[key]&&typeof sectionBackgrounds[key]==='object'?sectionBackgrounds[key]:{};
     const url=clean(settings.url);
     if(!url){
@@ -487,12 +478,11 @@
       image.style.transform=`scale(${zoom/100})`;
       return;
     }
-    // Do not leave the old image visible while the new one is downloading.
     layer.replaceChildren();
     const nextImage=new Image();
     nextImage.alt='';
     nextImage.decoding='async';
-    nextImage.fetchPriority='high';
+    nextImage.loading='lazy';
     nextImage.style.opacity=String(opacity/100);
     nextImage.style.objectPosition=`${position} center`;
     nextImage.style.transform=`scale(${zoom/100})`;
@@ -507,6 +497,32 @@
       console.error(`Gagal memuat background bagian ${key}:`,url);
     };
     nextImage.src=url;
+  };
+  const backgroundObserver = 'IntersectionObserver' in window
+    ? new IntersectionObserver(entries=>{
+        entries.forEach(entry=>{
+          if(!entry.isIntersecting)return;
+          const {key,section,layer}=entry.target.__sectionBackgroundTask;
+          applySectionBackground(key,section,layer);
+          backgroundObserver.unobserve(section);
+        });
+      },{rootMargin:'500px 0px'})
+    : null;
+  sectionBackgroundTargets.forEach(([key,selector])=>{
+    const section=document.querySelector(selector);
+    if(!section)return;
+    let layer=section.querySelector(':scope > .section-background-layer');
+    if(!layer){
+      layer=document.createElement('div');
+      layer.className='section-background-layer';
+      layer.setAttribute('aria-hidden','true');
+      section.prepend(layer);
+    }
+    const configured=sectionBackgrounds[key]&&typeof sectionBackgrounds[key]==='object'&&clean(sectionBackgrounds[key].url);
+    if(configured)section.classList.add('has-custom-section-background');
+    section.__sectionBackgroundTask={key,section,layer};
+    if(backgroundObserver)backgroundObserver.observe(section);
+    else applySectionBackground(key,section,layer);
   });
 
   const setPhoto = (selector, url) => {

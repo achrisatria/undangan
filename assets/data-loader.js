@@ -13,6 +13,21 @@
     document.body.appendChild(script);
   });
 
+  // Satu client Supabase dipakai bersama oleh pemuat data dan buku tamu.
+  // Ini mencegah beberapa GoTrueClient memakai storage key yang sama.
+  window.getInvitationSupabaseClient = function () {
+    const cfg = window.INVITATION || {};
+    if (!cfg.supabaseUrl || !cfg.supabaseAnonKey ||
+        !window.supabase?.createClient) return null;
+    if (!window.__invitationSupabaseClient) {
+      window.__invitationSupabaseClient = window.supabase.createClient(
+        cfg.supabaseUrl,
+        cfg.supabaseAnonKey
+      );
+    }
+    return window.__invitationSupabaseClient;
+  };
+
   async function loadInvitationData() {
     const localConfig = window.INVITATION && typeof window.INVITATION === 'object'
       ? window.INVITATION
@@ -21,10 +36,7 @@
     if (window.supabase?.createClient && localConfig.supabaseUrl &&
         localConfig.supabaseAnonKey && localConfig.invitationId) {
       try {
-        const client = window.supabase.createClient(
-          localConfig.supabaseUrl,
-          localConfig.supabaseAnonKey
-        );
+        const client = window.getInvitationSupabaseClient();
         const { data, error } = await client
           .from('invitation_settings')
           .select('data')

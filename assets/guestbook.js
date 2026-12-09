@@ -19,8 +19,8 @@
     cfg.supabaseUrl && !cfg.supabaseUrl.includes('PROJECT-REF') &&
     cfg.supabaseAnonKey && !cfg.supabaseAnonKey.includes('ISI_PUBLISHABLE');
   let client = null;
-  if (hasConfig && typeof window.supabase.createClient === 'function') {
-    try { client = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey); }
+  if (hasConfig && typeof window.getInvitationSupabaseClient === 'function') {
+    try { client = window.getInvitationSupabaseClient(); }
     catch (error) { console.error('Supabase initialization error:', error); }
   }
 

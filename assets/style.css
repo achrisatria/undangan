@@ -419,7 +419,7 @@ main{overflow:hidden}.section{padding:clamp(68px,9vw,126px) max(7vw,22px)!import
 /* ===== BEGIN CONSOLIDATED: assets/design-polish.css ===== */
 
 /* FINAL VISUAL REFINEMENT — mobile-first minimal elegant */
-:root{--me-bg:#faf8f3;--me-paper:#fffefa;--me-ink:#302e29;--me-muted:#827b70;--me-gold:#aa8b56;--me-line:#e8e1d5;--me-soft:#f1ede5}
+:root{--me-bg:#b6a690;--me-paper:#fffefa;--me-ink:#302e29;--me-muted:#827b70;--me-gold:#aa8b56;--me-line:#e8e1d5;--me-soft:#f1ede5}
 html{scroll-padding-top:68px}body{background:var(--me-bg)!important;color:var(--me-ink)!important}
 /* COVER: one intentional composition; no detached empty image block */
 .opening{position:fixed!important;inset:0!important;z-index:50!important;display:grid!important;grid-template-columns:1fr!important;grid-template-rows:1fr!important;place-items:center!important;gap:0!important;padding:24px!important;min-height:100svh!important;overflow:hidden!important;background:#eee9df!important}

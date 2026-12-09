@@ -76,16 +76,16 @@
   $('makeLinks').onclick=()=>{const names=$('guestNames').value.split('\n').map(x=>x.trim()).filter(Boolean);$('guestLinks').replaceChildren();names.forEach(name=>{const url=new URL('../',location.href);url.searchParams.set('to',name);const a=document.createElement('a');a.className='link-item';a.href=url.href;a.target='_blank';a.rel='noopener';a.textContent=name+' — '+url.href;$('guestLinks').append(a);});};
 
   const sectionColorDefaults={
-    opening:{background:'#26332b',heading:'#fffdf7',text:'#f0e8d9',accent:'#e1c58f',card:'#26332b',button:'#b08a4e',border:'#e8d3ae'},
-    header:{background:'#faf8f3',heading:'#29332c',text:'#55584b',accent:'#b69a69',card:'#faf8f3',button:'#faf8f3',border:'#bfae8f'},
-    hero:{background:'#f8f6f1',heading:'#29352d',text:'#514e45',accent:'#78633f',card:'#fffefa',button:'#b08a4e',border:'#d9c9a8'},
-    couple:{background:'#29372f',heading:'#fffdf8',text:'#f0eadf',accent:'#e4c995',card:'#414b40',button:'#b08a4e',border:'#d3be95'},
-    announcement:{background:'#f8f6f1',heading:'#302e27',text:'#514e45',accent:'#765c32',card:'#fffefa',button:'#29372f',border:'#d8c7aa'},
-    gallery:{background:'#303b32',heading:'#fffdf8',text:'#f0eadf',accent:'#e4c995',card:'#34443a',button:'#b08a4e',border:'#e8d5b2'},
-    gift:{background:'#f8f6f1',heading:'#343229',text:'#514e45',accent:'#745b35',card:'#fffefa',button:'#29372f',border:'#d8c9b2'},
-    rsvp:{background:'#f0ece3',heading:'#302e27',text:'#514e45',accent:'#ad9365',card:'#fffefa',button:'#29372f',border:'#d8cbb7'},
-    closing:{background:'#29372f',heading:'#fffdf8',text:'#f1ede4',accent:'#e8d8b9',card:'#34443a',button:'#b08a4e',border:'#d8c39b'},
-    footer:{background:'#222c25',heading:'#cdbb96',text:'#cdbb96',accent:'#b69a69',card:'#29332c',button:'#b08a4e',border:'#e5ddcf'}
+    opening:{background:'#23352D',heading:'#FFFDF7',text:'#E9E2D4',accent:'#D6B77A',card:'#2D4036',button:'#D6B77A',border:'#BDA878'},
+    header:{background:'#F7F4EC',heading:'#26352D',text:'#5C6258',accent:'#9A7A45',card:'#FFFEFA',button:'#26352D',border:'#D9CEB9'},
+    hero:{background:'#F4F1E8',heading:'#26352D',text:'#555B52',accent:'#927343',card:'#FFFEFA',button:'#26352D',border:'#D8CBB3'},
+    couple:{background:'#293B32',heading:'#FFFDF7',text:'#E9E4D8',accent:'#DCC18B',card:'#35483D',button:'#D6B77A',border:'#BFA879'},
+    announcement:{background:'#F7F4EC',heading:'#2B332C',text:'#555B52',accent:'#927343',card:'#FFFEFA',button:'#26352D',border:'#D9CEB9'},
+    gallery:{background:'#26372F',heading:'#FFFDF7',text:'#E9E4D8',accent:'#DCC18B',card:'#31443A',button:'#D6B77A',border:'#C5B184'},
+    gift:{background:'#F4F1E8',heading:'#2B332C',text:'#555B52',accent:'#927343',card:'#FFFEFA',button:'#26352D',border:'#D8CBB3'},
+    rsvp:{background:'#EAEDE5',heading:'#29372F',text:'#555D52',accent:'#927343',card:'#FFFEFA',button:'#29372F',border:'#CCD2C4'},
+    closing:{background:'#293B32',heading:'#FFFDF7',text:'#E9E4D8',accent:'#DCC18B',card:'#35483D',button:'#D6B77A',border:'#BFA879'},
+    footer:{background:'#1C2923',heading:'#E0C994',text:'#E8E3D8',accent:'#D0AE6B',card:'#26372F',button:'#D0AE6B',border:'#BDA878'}
   };
   const DESIGN_PALETTE_VERSION='2026-12-original-forest-ivory';
   const designDefaults={headingFont:'Cormorant Garamond',bodyFont:'DM Sans',align:'center',radius:'soft',paletteVersion:DESIGN_PALETTE_VERSION,sectionColors:{}};
@@ -99,6 +99,5 @@
   $('saveDesign').onclick=()=>savePatch({design:getDesignFromForm()},'designStatus');
   $('resetDesign').onclick=()=>{Object.entries(designFields).forEach(([key,id])=>set(id,designDefaults[key]));document.querySelectorAll('[data-section-color]').forEach(input=>{const [section,field]=input.dataset.sectionColor.split('.');input.value=sectionColorDefaults[section][field];});applyDesignPreview();status('designStatus','Palet asli hijau forest, ivory, dan emas diterapkan. Klik Simpan desain untuk menyimpan.');};
 
-  const originalLoad=load;
   session();
 })();

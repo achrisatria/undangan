@@ -43,25 +43,29 @@
     root.style.setProperty('--design-text-align', align);
     root.style.setProperty('--design-radius', radius);
     const defaults = {
-      opening:{background:'#26332b',heading:'#fffdf7',text:'#f0e8d9',accent:'#e1c58f',card:'#26332b',button:'#b08a4e',border:'#e8d3ae'},
-    header:{background:'#faf8f3',heading:'#29332c',text:'#55584b',accent:'#b69a69',card:'#faf8f3',button:'#faf8f3',border:'#bfae8f'},
-      hero:{background:'#f8f6f1',heading:'#29352d',text:'#514e45',accent:'#78633f',card:'#fffefa',button:'#b08a4e',border:'#d9c9a8'},
-      couple:{background:'#29372f',heading:'#fffdf8',text:'#f0eadf',accent:'#e4c995',card:'#414b40',button:'#b08a4e',border:'#d3be95'},
-      announcement:{background:'#f8f6f1',heading:'#302e27',text:'#514e45',accent:'#765c32',card:'#fffefa',button:'#29372f',border:'#d8c7aa'},
-      gallery:{background:'#303b32',heading:'#fffdf8',text:'#f0eadf',accent:'#e4c995',card:'#34443a',button:'#b08a4e',border:'#e8d5b2'},
-      gift:{background:'#f8f6f1',heading:'#343229',text:'#514e45',accent:'#745b35',card:'#fffefa',button:'#29372f',border:'#d8c9b2'},
-      rsvp:{background:'#f0ece3',heading:'#302e27',text:'#514e45',accent:'#ad9365',card:'#fffefa',button:'#29372f',border:'#d8cbb7'},
-      closing:{background:'#29372f',heading:'#fffdf8',text:'#f1ede4',accent:'#e8d8b9',card:'#34443a',button:'#b08a4e',border:'#d8c39b'},
-      footer:{background:'#222c25',heading:'#cdbb96',text:'#cdbb96',accent:'#b69a69',card:'#29332c',button:'#b08a4e',border:'#e5ddcf'}
-    };
+    opening:{background:'#23352D',heading:'#FFFDF7',text:'#E9E2D4',accent:'#D6B77A',card:'#2D4036',button:'#D6B77A',border:'#BDA878'},
+    header:{background:'#F7F4EC',heading:'#26352D',text:'#5C6258',accent:'#9A7A45',card:'#FFFEFA',button:'#26352D',border:'#D9CEB9'},
+    hero:{background:'#F4F1E8',heading:'#26352D',text:'#555B52',accent:'#927343',card:'#FFFEFA',button:'#26352D',border:'#D8CBB3'},
+    couple:{background:'#293B32',heading:'#FFFDF7',text:'#E9E4D8',accent:'#DCC18B',card:'#35483D',button:'#D6B77A',border:'#BFA879'},
+    announcement:{background:'#F7F4EC',heading:'#2B332C',text:'#555B52',accent:'#927343',card:'#FFFEFA',button:'#26352D',border:'#D9CEB9'},
+    gallery:{background:'#26372F',heading:'#FFFDF7',text:'#E9E4D8',accent:'#DCC18B',card:'#31443A',button:'#D6B77A',border:'#C5B184'},
+    gift:{background:'#F4F1E8',heading:'#2B332C',text:'#555B52',accent:'#927343',card:'#FFFEFA',button:'#26352D',border:'#D8CBB3'},
+    rsvp:{background:'#EAEDE5',heading:'#29372F',text:'#555D52',accent:'#927343',card:'#FFFEFA',button:'#29372F',border:'#CCD2C4'},
+    closing:{background:'#293B32',heading:'#FFFDF7',text:'#E9E4D8',accent:'#DCC18B',card:'#35483D',button:'#D6B77A',border:'#BFA879'},
+    footer:{background:'#1C2923',heading:'#E0C994',text:'#E8E3D8',accent:'#D0AE6B',card:'#26372F',button:'#D0AE6B',border:'#BDA878'}
+  };
     // Migrate old editor palettes once: stale saved colors were responsible for washed-out/incorrect section colors.
     const colors = design.paletteVersion === DESIGN_PALETTE_VERSION && design.sectionColors && typeof design.sectionColors === 'object' ? design.sectionColors : {};
     Object.entries(defaults).forEach(([section, fields]) => Object.entries(fields).forEach(([field, fallback]) => {
-      const value = colors[section]?.[field];
-      const valid = /^#[0-9a-f]{6}$/i.test(String(value || ''));
+      const rawValue = colors[section]?.[field];
+      const value = typeof rawValue === 'string' ? rawValue.trim() : '';
+      const valid = /^#[0-9a-f]{6}$/i.test(value);
       const variable = `--ec-${section}-${field}`;
-      if (valid && value.toLowerCase() !== fallback.toLowerCase()) root.style.setProperty(variable, value);
-      else root.style.removeProperty(variable);
+      if (valid && value.toLowerCase() !== fallback.toLowerCase()) {
+        root.style.setProperty(variable, value);
+      } else {
+        root.style.removeProperty(variable);
+      }
     }));
   };
   applyDesignSettings(data.design);

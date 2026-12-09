@@ -751,3 +751,95 @@ img.photo-reveal.is-photo-visible{
     transition:none;
   }
 }
+
+
+/* ===== RESPONSIVE FIX: iPad/tablet gallery grid ===== */
+/* Keep the three-photo editorial row on tablets without the old two-row span. */
+@media (min-width:701px) and (max-width:1100px){
+  .gallery-grid{
+    display:grid!important;
+    grid-template-columns:1.05fr 1fr 1fr!important;
+    grid-template-rows:auto!important;
+    grid-auto-rows:auto!important;
+    align-items:stretch!important;
+    gap:clamp(9px,1.5vw,14px)!important;
+  }
+  .gallery-grid .gallery-large{
+    grid-row:auto!important;
+    grid-column:auto!important;
+    min-height:0!important;
+    height:clamp(190px,29vw,300px)!important;
+  }
+  .gallery-grid figure{
+    min-height:0!important;
+    height:clamp(190px,29vw,300px)!important;
+  }
+  .gallery{
+    padding-top:clamp(68px,8vw,96px)!important;
+    padding-bottom:clamp(68px,8vw,96px)!important;
+  }
+}
+
+/* Ensure phone layout also clears any earlier desktop grid declarations. */
+@media (max-width:700px){
+  .gallery-grid{
+    display:grid!important;
+    grid-template-columns:1fr 1fr!important;
+    grid-template-rows:auto!important;
+    grid-auto-rows:auto!important;
+    gap:9px!important;
+  }
+  .gallery-grid .gallery-large{
+    grid-column:1/-1!important;
+    grid-row:auto!important;
+    height:clamp(220px,70vw,300px)!important;
+    min-height:0!important;
+  }
+  .gallery-grid figure{
+    grid-row:auto!important;
+    height:clamp(155px,46vw,195px)!important;
+    min-height:0!important;
+  }
+}
+
+
+/* ===== DESKTOP GALLERY REFINEMENT (keeps phone/tablet rules intact) ===== */
+@media (min-width:1101px){
+  .gallery.section{
+    width:100%!important;
+    max-width:none!important;
+    padding:76px clamp(36px,5vw,88px) 72px!important;
+    min-height:0!important;
+  }
+  .gallery.section > .section-kicker,
+  .gallery.section > h2{
+    width:100%!important;
+    max-width:1120px!important;
+    margin-left:auto!important;
+    margin-right:auto!important;
+  }
+  .gallery.section > h2{margin-bottom:38px!important}
+  .gallery.section > .gallery-grid{
+    display:grid!important;
+    width:min(100%,1120px)!important;
+    max-width:1120px!important;
+    grid-template-columns:repeat(3,minmax(0,1fr))!important;
+    grid-template-rows:auto!important;
+    gap:clamp(14px,1.5vw,22px)!important;
+    align-items:stretch!important;
+    margin:0 auto!important;
+  }
+  .gallery.section > .gallery-grid figure,
+  .gallery.section > .gallery-grid .gallery-large{
+    grid-column:auto!important;
+    grid-row:auto!important;
+    width:100%!important;
+    height:clamp(280px,27vw,390px)!important;
+    min-height:0!important;
+    aspect-ratio:3/4;
+  }
+  .gallery.section > .gallery-grid img{
+    width:100%!important;height:100%!important;object-fit:cover!important;
+  }
+  .gift.section{padding-top:76px!important}
+}

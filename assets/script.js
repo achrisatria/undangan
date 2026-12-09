@@ -31,6 +31,8 @@
   const $ = (id) => document.getElementById(id);
   const coupleNames = [data.groomName, data.brideName]
     .filter(Boolean).join(' & ');
+  const coupleFullNames = [data.groomFullName, data.brideFullName]
+    .filter(Boolean).join(' & ');
 
   const pageTitle = [
     coupleNames,
@@ -103,8 +105,10 @@
 
   setText('coverDate', data.eventDateShort);
 
-  fitName($('heroGroom'), data.groomName);
-  fitName($('heroBride'), data.brideName);
+  // Nama panggilan hanya ditampilkan pada halaman pembuka.
+  // Setelah undangan dibuka, gunakan nama lengkap.
+  fitName($('heroGroom'), data.groomFullName);
+  fitName($('heroBride'), data.brideFullName);
 
   setText(
     'heroDate',
@@ -145,7 +149,7 @@
 
   setText(
     'footerNames',
-    coupleNames + (data.eventDate ? ` · ${data.eventDate}` : '')
+    coupleFullNames + (data.eventDate ? ` · ${data.eventDate}` : '')
   );
 
   // MONOGRAM DINAMIS
@@ -170,14 +174,14 @@
     signature.append(
       makeElement(
         'span',
-        `signature-name${data.groomName.length > 17 ? ' name-long' : ''}`,
-        data.groomName
+        `signature-name${data.groomFullName.length > 17 ? ' name-long' : ''}`,
+        data.groomFullName
       ),
       makeElement('span', 'signature-ampersand', '&'),
       makeElement(
         'span',
-        `signature-name${data.brideName.length > 17 ? ' name-long' : ''}`,
-        data.brideName
+        `signature-name${data.brideFullName.length > 17 ? ' name-long' : ''}`,
+        data.brideFullName
       )
     );
   }

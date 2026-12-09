@@ -25,7 +25,7 @@ a{color:inherit}
 .opening-content{position:relative;width:min(100%,510px);min-height:min(690px,calc(100svh - 44px));padding:clamp(34px,6vh,66px) clamp(24px,6vw,58px);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#fffdf7;border:1px solid rgba(224,205,166,.72);background:linear-gradient(145deg,rgba(38,49,41,.76),rgba(31,39,33,.66));backdrop-filter:blur(9px);box-shadow:0 30px 100px rgba(0,0,0,.25)}
 .opening-content:before{content:"";position:absolute;inset:9px;border:1px solid rgba(224,205,166,.28);pointer-events:none}
 .opening-content:after{content:"❧";position:absolute;top:18px;right:22px;color:rgba(222,201,161,.75);font:34px var(--serif);transform:rotate(35deg)}
-.smallcaps,.eyebrow,.date-label,.event-label,.section-kicker,.closing-greeting{font-family:var(--sans);font-size:9px;letter-spacing:2.7px;text-transform:uppercase}
+.smallcaps,.eyebrow,.date-label,.event-label,.section-kicker,.closing-greeting{font-family:var(--sans);font-size:17px;letter-spacing:2.7px;text-transform:uppercase}
 .smallcaps{color:#e4d2ad;letter-spacing:3.5px;line-height:1.8}
 .ornament{color:var(--gold-light);font-size:23px;margin:25px 0 17px}
 .opening h1{margin:0;max-width:100%;font:400 clamp(43px,8vw,68px)/.98 var(--serif);letter-spacing:.015em;color:#fffdf7;text-wrap:balance}
@@ -52,7 +52,7 @@ a{color:inherit}
 .hero{max-width:100%;padding-top:clamp(78px,9vw,116px);padding-bottom:clamp(86px,10vw,126px);background:radial-gradient(ellipse at 50% 5%,#fffefa 0,#f8f6f1 62%)}
 .hero>*{max-width:var(--reading)}
 .eyebrow{color:#9a8157}
-.hero .eyebrow{font-size:25px;letter-spacing:1.5px}
+.hero .eyebrow{font-size:17px;letter-spacing:1.5px}
 .intro{max-width:570px;margin:25px auto 38px;color:#77746a;font:italic clamp(19px,2.3vw,23px)/1.55 var(--serif)}
 .main-photo{position:relative;width:min(100%,560px);height:clamp(390px,60vw,660px);margin:0 auto;border:8px solid var(--white);outline:1px solid #d9c9a8;overflow:hidden;background:#e9e4d9;box-shadow:var(--shadow)}
 .main-photo:after{content:"";position:absolute;inset:8px;border:1px solid rgba(255,255,255,.72);pointer-events:none}

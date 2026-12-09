@@ -2,8 +2,6 @@
 
 /* ===== BEGIN CONSOLIDATED: assets/style.css ===== */
 
-@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=DM+Sans:wght@400;500;600;700&family=Italianno&display=swap');
-
 :root{
   --paper:#f8f6f1;--paper-deep:#f0ece3;--white:#fffefa;--ink:#302f29;--muted:#77746a;
   --forest:#29332c;--forest-soft:#354239;--gold:#b69a69;--gold-light:#d9c7a2;--line:#e5ddcf;

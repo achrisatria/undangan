@@ -1,0 +1,19 @@
+OPTIMASI PERFORMA UNDANGAN — 10 DESEMBER 2026
+
+Perubahan:
+1. Menghapus pemanggilan Google Fonts ganda. Font yang dipakai desain (Cormorant Garamond, DM Sans, Italianno) dimuat satu kali dari HTML dengan display=swap.
+2. SDK Supabase untuk RSVP/buku tamu tidak lagi diunduh saat halaman baru dibuka. SDK dimuat ketika pengunjung mendekati bagian RSVP (IntersectionObserver), sehingga foto utama dan konten awal mendapat bandwidth lebih dulu.
+3. Foto galeri bawaan ditandai lazy-load dan prioritas rendah. Foto utama tetap diprioritaskan.
+4. Memperbaiki tipe MIME Open Graph agar sesuai dengan file og-wedding.png.
+
+Yang sengaja tidak diubah:
+- Desain, warna, layout, animasi pembuka, musik, dan isi undangan.
+- Sumber data Supabase dan konfigurasi koneksi.
+- Fitur admin, RSVP, buku tamu, rekening, serta pengaturan foto/background.
+- Musik tetap preload=none agar file audio besar tidak diunduh sebelum diminta pengguna.
+
+Penerapan:
+Ganti isi repository dengan seluruh isi folder wedding-main dari ZIP ini, lalu commit dan deploy ke Production Vercel.
+
+Catatan pengujian:
+Pemeriksaan sintaks JavaScript, struktur HTML, CSS, dan integritas ZIP dilakukan secara lokal. Belum dilakukan pengukuran Lighthouse atau uji jaringan nyata pada deployment Production.

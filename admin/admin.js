@@ -405,7 +405,33 @@
   $('rsvpFilter')?.addEventListener('change',renderRsvp);
   $('exportRsvp')?.addEventListener('click',exportRsvp);
   $('guestbookTable').onclick=async e=>{const a=e.target.dataset.approve,d=e.target.dataset.delete;if(a){const {error}=await client.from('wedding_guestbook').update({is_approved:true}).eq('id',a);if(error)alert(error.message);await loadBook();}if(d&&confirm('Hapus ucapan ini?')){const {error}=await client.from('wedding_guestbook').delete().eq('id',d);if(error)alert(error.message);await loadBook();}};
-  $('makeLinks').onclick=()=>{const names=$('guestNames').value.split('\n').map(x=>x.trim()).filter(Boolean);$('guestLinks').replaceChildren();names.forEach(name=>{const url=new URL('../',location.href);url.searchParams.set('to',name);const a=document.createElement('a');a.className='link-item';a.href=url.href;a.target='_blank';a.rel='noopener';a.textContent=name+' — '+url.href;$('guestLinks').append(a);});};
+  async function copyGuestLink(value,button){
+    try{
+      if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(value);}
+      else{
+        const field=document.createElement('textarea');field.value=value;field.setAttribute('readonly','');field.style.position='fixed';field.style.opacity='0';document.body.append(field);field.select();
+        const copied=document.execCommand('copy');field.remove();if(!copied)throw new Error('Browser tidak mengizinkan penyalinan otomatis.');
+      }
+      const previous=button.textContent;button.textContent='Tersalin ✓';button.disabled=true;
+      window.setTimeout(()=>{button.textContent=previous;button.disabled=false;},1600);
+    }catch(error){alert('Gagal menyalin tautan. Silakan salin tautan secara manual.');}
+  }
+  $('makeLinks').onclick=()=>{
+    const names=$('guestNames').value.split('\n').map(x=>x.trim()).filter(Boolean);
+    const container=$('guestLinks');container.replaceChildren();
+    names.forEach(name=>{
+      const url=new URL('../',location.href);url.searchParams.set('to',name);
+      const row=document.createElement('div');row.className='guest-link-row';
+      row.style.cssText='display:flex;align-items:center;gap:10px;width:100%;flex-wrap:wrap;margin:8px 0;';
+      const a=document.createElement('a');a.className='link-item';a.href=url.href;a.target='_blank';a.rel='noopener';a.textContent=name+' — '+url.href;
+      a.style.cssText='display:block;flex:1 1 260px;min-width:0;padding:12px;border:1px solid #dcd9d0;border-radius:9px;color:#292d26;overflow-wrap:anywhere;background:#fff;';
+      const button=document.createElement('button');button.type='button';button.className='btn btn-light guest-copy-btn';button.textContent='Salin tautan';
+      button.setAttribute('aria-label','Salin tautan undangan untuk '+name);
+      button.style.cssText='display:inline-flex!important;visibility:visible!important;opacity:1!important;position:relative!important;flex:0 0 auto;align-items:center;justify-content:center;min-height:42px;padding:12px 18px;border:0;border-radius:10px;background:#41483b;color:#fff;font-weight:700;cursor:pointer;white-space:nowrap;';
+      button.addEventListener('click',()=>copyGuestLink(url.href,button));
+      row.append(a,button);container.append(row);
+    });
+  };
   client.auth.onAuthStateChange((_event)=>{window.setTimeout(()=>session(),0);});
   session();
 })();

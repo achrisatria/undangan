@@ -101,14 +101,9 @@
       throw new Error('Konfigurasi Supabase belum lengkap.');
     }
 
-    // Ambil data langsung melalui REST Supabase, sambil mengunduh SDK
-    // untuk fitur buku tamu. Halaman utama tidak perlu menunggu SDK.
-    const sdkPromise = loadScript('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2') 
-      .then(() => true)
-      .catch((error) => {
-        console.error('SDK Supabase untuk buku tamu gagal dimuat:', error);
-        return false;
-      });
+    // Ambil data undangan terlebih dahulu. SDK Supabase untuk RSVP/buku tamu
+    // ditunda sampai pengunjung mendekati bagian RSVP agar tidak berebut
+    // bandwidth dengan foto utama dan aset yang dibutuhkan saat halaman dibuka.
     const invitationDataPromise = fetchInvitationData(localConfig);
 
     const invitationData = await invitationDataPromise;
@@ -139,8 +134,31 @@
     // Konten undangan bisa dirender segera setelah data utama tersedia.
     await loadScript('assets/script.js');
 
-    // Fitur RSVP/buku tamu tetap memakai SDK resmi setelah selesai dimuat.
-    if (await sdkPromise) await loadScript('assets/guestbook.js');
+    // Muat SDK resmi hanya saat bagian RSVP/buku tamu hampir terlihat.
+    // Promise tunggal mencegah pemuatan ganda jika observer terpicu berulang.
+    let guestbookLoadPromise;
+    const loadGuestbookFeatures = () => {
+      if (!guestbookLoadPromise) {
+        guestbookLoadPromise = loadScript('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2')
+          .then(() => loadScript('assets/guestbook.js'))
+          .catch((error) => {
+            console.error('Fitur RSVP/buku tamu gagal dimuat:', error);
+            guestbookLoadPromise = null;
+          });
+      }
+      return guestbookLoadPromise;
+    };
+    const rsvpSection = document.getElementById('rsvp');
+    if (rsvpSection && 'IntersectionObserver' in window) {
+      const guestbookObserver = new IntersectionObserver((entries, observer) => {
+        if (!entries.some((entry) => entry.isIntersecting)) return;
+        observer.disconnect();
+        loadGuestbookFeatures();
+      }, { rootMargin: '700px 0px', threshold: 0 });
+      guestbookObserver.observe(rsvpSection);
+    } else {
+      loadGuestbookFeatures();
+    }
   }
 
   loadInvitationData().catch((error) => showLoadError(error?.message || String(error)));

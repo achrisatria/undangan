@@ -1,0 +1,28 @@
+DEPLOY FIX — PREVIEW LINK UTAMA
+
+Link yang dibagikan tetap:
+https://wedding-invitation-f-e.vercel.app/
+
+PENTING: ZIP INI SUDAH DIRAPIKAN.
+Setelah diekstrak, index.html, vercel.json, config.js, folder api/, dan folder assets/
+langsung berada di folder utama. JANGAN mencari folder bernama undangan-main atau wedding-main.
+
+LANGKAH:
+1. Ekstrak ZIP.
+2. Di Vercel, pastikan Root Directory menunjuk ke folder hasil ekstrak yang langsung berisi index.html dan vercel.json.
+3. Jika memakai GitHub, salin ISI folder hasil ekstrak ke root repository (bukan memasukkan satu folder tambahan).
+4. Deploy ulang dan pastikan deployment tersebut berstatus Production.
+5. Setelah deployment, buka:
+   https://wedding-invitation-f-e.vercel.app/assets/og-preview-fachri-ella.jpg?v=fachri-ella-20261210-2
+   Gambar pengumuman Fachri & Ella harus terlihat.
+6. Periksa View Source halaman utama. og:image harus menunjuk URL di atas.
+7. Bagikan link utama yang sama.
+
+APA YANG DIUBAH:
+- Metadata og:image di HTML utama menunjuk langsung ke file JPEG preview baru.
+- URL gambar diberi versi baru (-2) agar alamat gambar berbeda dari build sebelumnya.
+- Tidak lagi mengandalkan deteksi User-Agent di vercel.json. Semua crawler membaca metadata langsung dari index.html.
+- Pengunjung tetap menerima halaman undangan biasa.
+
+CATATAN CACHE:
+Jika source HTML production dan file JPEG sudah benar tetapi chat WhatsApp/LINE lama masih menampilkan gambar lama, itu cache di platform. Website tidak dapat memaksa pesan yang sudah terkirim atau cache platform diperbarui.

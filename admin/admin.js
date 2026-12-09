@@ -29,6 +29,16 @@
     ['rsvp-section','RSVP & ucapan','Bagian konfirmasi kehadiran dan buku tamu'],
     ['closing','Kata penutup','Bagian doa dan penutup undangan']
   ];
+  const colorSections = [
+    ['hero','Halaman utama','#f7f4ed','#292820','#a98243'],
+    ['couple','Profil pengantin','#29372f','#fffdf8','#e4c995'],
+    ['announcement','Informasi acara','#f1ede4','#292820','#a98243'],
+    ['gallery','Galeri foto','#303b32','#fffdf8','#e4c995'],
+    ['gift','Hadiah digital','#f8f6f1','#292820','#a98243'],
+    ['rsvp-section','RSVP & ucapan','#f2eee6','#292820','#a98243'],
+    ['closing','Penutup','#222c25','#fffdf8','#d8c39b']
+  ];
+  const colorDefaults=Object.fromEntries(colorSections.map(([key,label,background,text,accent])=>[key,{background,text,accent}]));
   let authorized = false;
   let rsvpRows = [];
   let pendingUploads = [];
@@ -62,7 +72,7 @@
     const {data,error}=await client.from('invitation_settings').select('data').eq('invitation_id',invitationId).maybeSingle();
     if(error){status('profileStatus','Gagal memuat data: '+error.message,true);return;}
     current={...cfg,...(data?.data||{})};
-    fillForms(); renderPhotos(); renderSectionBackgrounds(); renderGallery(); renderBanks();
+    fillForms(); renderPhotos(); renderSectionBackgrounds(); renderGallery(); renderBanks(); renderColors();
     await Promise.all([loadRsvp(),loadBook()]);
   }
   function fillForms(){
@@ -128,24 +138,54 @@
   document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.tab-panel').forEach(x=>x.hidden=x.id!=='tab-'+b.dataset.tab);});
   $('saveProfile').onclick=()=>savePatch(Object.fromEntries(['groomName','brideName','groomFullName','brideFullName','openingTitle','openingButton','quote','quoteReference','announcementText','pageDescription'].map(k=>[k,val(k)])),'profileStatus');
   $('saveEvent').onclick=()=>savePatch({eventDate:val('eventDate'),eventDateShort:val('eventDateShort'),eventDateISO:val('eventDateISO'),eventDay:val('eventDay'),eventTime:val('eventTime'),eventType:val('eventType'),addressLines:val('addressLines').split('\n').map(x=>x.trim()).filter(Boolean),mapsUrl:val('mapsUrl'),groomParents:val('groomParents'),brideParents:val('brideParents')},'eventStatus');
-  async function optimizeSectionBackground(file){
+  async function optimizeInvitationPhoto(file,kind){
     if(!file||!file.type.startsWith('image/'))return file;
     try{
       const bitmap=await createImageBitmap(file);
-      const maxSide=1600;
+      const isOgImage=kind==='ogImage';
+      const maxSide=isOgImage?1200:
+        kind==='coverPhoto'||kind.startsWith('section-bg-')?1600:
+        kind==='couplePhoto'?1400:kind==='gallery'?1200:1100;
       const scale=Math.min(1,maxSide/Math.max(bitmap.width,bitmap.height));
       const width=Math.max(1,Math.round(bitmap.width*scale));
       const height=Math.max(1,Math.round(bitmap.height*scale));
       const canvas=document.createElement('canvas');
       canvas.width=width;canvas.height=height;
-      const context=canvas.getContext('2d',{alpha:false});
+      const context=canvas.getContext('2d',{alpha:!isOgImage});
+      if(isOgImage){
+        // Social crawlers have the broadest compatibility with JPEG.
+        context.fillStyle='#ffffff';
+        context.fillRect(0,0,width,height);
+      }
       context.drawImage(bitmap,0,0,width,height);
       bitmap.close?.();
-      const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/webp',0.82));
-      if(!blob||blob.size>=file.size)return file;
-      return new File([blob],file.name.replace(/\.[^.]+$/,'')+'.webp',{type:'image/webp',lastModified:Date.now()});
+
+      if(isOgImage){
+        // Keep WhatsApp's preview image comfortably below its ~600 KB guidance.
+        let blob=null;
+        for(const quality of [0.84,0.78,0.72,0.66,0.60,0.54]){
+          blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',quality));
+          if(blob && blob.size<=540*1024)break;
+        }
+        if(!blob)throw new Error('Browser tidak dapat membuat JPEG preview.');
+        window.__ogImageDimensions={width,height};
+        return new File([blob],file.name.replace(/\.[^.]+$/,'')+'.jpg',{
+          type:'image/jpeg',lastModified:Date.now()
+        });
+      }
+
+      const quality=kind==='gallery'?0.76:0.80;
+      const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/webp',quality));
+      if(!blob)return file;
+      if(blob.size>=file.size)return file;
+      return new File([blob],file.name.replace(/\.[^.]+$/,'')+'.webp',{
+        type:'image/webp',lastModified:Date.now()
+      });
     }catch(error){
-      console.warn('Optimasi gambar dilewati:',error);
+      console.warn('Optimasi foto dilewati, file asli akan diunggah:',error);
+      if(kind==='ogImage'){
+        throw new Error('Foto preview harus dapat dikonversi ke JPEG. Coba gunakan JPG atau PNG.');
+      }
       return file;
     }
   }
@@ -153,8 +193,7 @@
     if(!authorized)throw new Error('Akses admin tidak aktif. Masuk kembali.');
     if(!file)throw new Error('Pilih file terlebih dahulu.');
     if(file.size<=0||file.size>10*1024*1024)throw new Error('Ukuran file harus lebih dari 0 dan maksimal 10 MB.');
-    const isSectionBackground=kind.startsWith('section-bg-');
-    const uploadFile=isSectionBackground?await optimizeSectionBackground(file):file;
+    const uploadFile=kind==='music'?file:await optimizeInvitationPhoto(file,kind);
     const allowed=kind==='music'?['audio/mpeg','audio/ogg']:['image/jpeg','image/png','image/webp'];
     if(!allowed.includes(uploadFile.type))throw new Error(kind==='music'?'Format musik harus MP3 atau OGG.':'Format foto harus JPG, PNG, atau WebP.');
     const extension=({ 'image/jpeg':'jpg','image/png':'png','image/webp':'webp','audio/mpeg':'mp3','audio/ogg':'ogg'})[uploadFile.type];
@@ -181,6 +220,8 @@
         <small>Atur opacity, posisi, dan zoom. Semua pengaturan hanya memengaruhi background halaman pembuka.</small>
       </div>`:''}</div></article>`).join('');
     $('photoFields').querySelectorAll('[data-photo]').forEach(input=>input.onchange=async()=>{try{const key=input.dataset.photo;const url=await upload(input.files[0],key);set('url-'+key,url);$('preview-'+key).innerHTML=`<img src="${esc(url)}" alt="Preview">`;status('photoStatus','Upload berhasil. Klik Simpan semua foto untuk menerapkan.');}catch(e){status('photoStatus',e.message,true);}});
+    const ogUrlInput=$('url-ogImage');
+    if(ogUrlInput)ogUrlInput.addEventListener('input',()=>{window.__ogImageDimensions=null;});
     const opacity=$('coverPhotoOpacity');
     const opacityValue=$('coverPhotoOpacityValue');
     if(opacity&&opacityValue)opacity.oninput=()=>{
@@ -202,6 +243,10 @@
     patch.coverPhotoOpacity=Number($('coverPhotoOpacity')?.value??100);
     patch.coverPhotoPosition=$('coverPhotoPosition')?.value||'center';
     patch.coverPhotoZoom=Number($('coverPhotoZoom')?.value??100);
+    if(window.__ogImageDimensions){
+      patch.ogImageWidth=window.__ogImageDimensions.width;
+      patch.ogImageHeight=window.__ogImageDimensions.height;
+    }
     savePatch(patch,'photoStatus');
   };
   function sectionBgSettings(sectionKey){
@@ -282,13 +327,39 @@
     img.style.transform=`scale(${zoom/100})`;
   }
 
+  function renderColors(){
+    const root=$('colorEditor'); if(!root)return;
+    const saved=current.pageColors&&typeof current.pageColors==='object'?current.pageColors:{};
+    root.innerHTML=colorSections.map(([key,label])=>{
+      const c={...colorDefaults[key],...(saved[key]||{})};
+      return `<article class="color-row" data-color-row="${key}"><strong>${label}</strong><label>Latar<input type="color" data-color="${key}" data-prop="background" value="${esc(c.background)}"></label><label>Warna teks<input type="color" data-color="${key}" data-prop="text" value="${esc(c.text)}"></label><label>Warna aksen<input type="color" data-color="${key}" data-prop="accent" value="${esc(c.accent)}"></label><span class="color-preview" style="background:${esc(c.background)};color:${esc(c.text)};border-color:${esc(c.accent)}">Contoh tampilan · <em style="color:${esc(c.accent)}">Aksen</em></span></article>`;
+    }).join('');
+    root.querySelectorAll('[data-color]').forEach(input=>input.oninput=()=>{
+      const row=input.closest('.color-row'),bg=row.querySelector('[data-prop="background"]').value,fg=row.querySelector('[data-prop="text"]').value,ac=row.querySelector('[data-prop="accent"]').value,preview=row.querySelector('.color-preview');
+      preview.style.background=bg;preview.style.color=fg;preview.style.borderColor=ac;preview.querySelector('em').style.color=ac;
+    });
+  }
+  $('resetColors').onclick=()=>{current.pageColors={};renderColors();status('colorStatus','Warna awal dipulihkan. Klik Simpan warna halaman untuk menerapkan.');};
+  $('saveColors').onclick=()=>{
+    const pageColors={};
+    colorSections.forEach(([key])=>{
+      const row=document.querySelector(`[data-color-row="${key}"]`);
+      const values={};
+      row.querySelectorAll('[data-prop]').forEach(input=>{
+        const prop=input.dataset.prop;
+        if(input.value.toLowerCase()!==colorDefaults[key][prop].toLowerCase())values[prop]=input.value;
+      });
+      if(Object.keys(values).length)pageColors[key]=values;
+    });
+    savePatch({pageColors},'colorStatus');
+  };
   function renderGallery(){const arr=Array.isArray(current.galleryImages)?current.galleryImages:[];$('galleryEditor').innerHTML=arr.map((url,i)=>`<article class="gallery-item"><div class="preview">${url?`<img src="${esc(url)}" alt="Foto galeri ${i+1}">`:'<span>Belum ada foto</span>'}</div><div class="gallery-fields"><strong>Foto ${i+1}</strong><input type="file" accept="image/jpeg,image/png,image/webp" data-gallery-upload="${i}"><input class="url-field" data-gallery-url="${i}" value="${esc(url)}" placeholder="URL foto"><div class="inline-actions"><button class="btn btn-light" data-up="${i}" ${i===0?'disabled':''}>Naik</button><button class="btn btn-light" data-down="${i}" ${i===arr.length-1?'disabled':''}>Turun</button><button class="btn btn-danger" data-remove="${i}">Hapus</button></div></div></article>`).join('')||'<p class="muted">Belum ada foto galeri. Klik Tambah foto.</p>';
     $('galleryEditor').querySelectorAll('[data-gallery-upload]').forEach(input=>input.onchange=async()=>{try{const i=+input.dataset.galleryUpload;const url=await upload(input.files[0],'gallery');const urls=galleryValues();urls[i]=url;current.galleryImages=urls;renderGallery();status('galleryStatus','Foto terunggah. Klik Simpan galeri.');}catch(e){status('galleryStatus',e.message,true);}});
     $('galleryEditor').querySelectorAll('[data-remove]').forEach(b=>b.onclick=()=>{const a=galleryValues();a.splice(+b.dataset.remove,1);current.galleryImages=a;renderGallery();});
     $('galleryEditor').querySelectorAll('[data-up],[data-down]').forEach(b=>b.onclick=()=>{const a=galleryValues(),i=+(b.dataset.up??b.dataset.down),j=b.dataset.up!==undefined?i-1:i+1;[a[i],a[j]]=[a[j],a[i]];current.galleryImages=a;renderGallery();});
   }
   function galleryValues(){return [...$('galleryEditor').querySelectorAll('[data-gallery-url]')].map(x=>x.value.trim());}
-  $('addGallery').onclick=()=>{current.galleryImages=[...galleryValues(),''];renderGallery();};
+  $('addGallery').onclick=()=>{const values=galleryValues();if(values.length>=3){status('galleryStatus','Maksimal 3 foto galeri sesuai desain template.',true);return;}current.galleryImages=[...values,''];renderGallery();};
   $('saveGallery').onclick=()=>savePatch({galleryImages:galleryValues().filter(Boolean)},'galleryStatus');
   $('uploadMusic').onclick=async()=>{try{const url=await upload($('musicFile').files[0],'music');set('musicUrl',url);status('musicStatus','Musik berhasil diunggah. Klik Simpan musik.');}catch(e){status('musicStatus',e.message,true);}};
   $('saveMusic').onclick=()=>savePatch({musicUrl:val('musicUrl')},'musicStatus');

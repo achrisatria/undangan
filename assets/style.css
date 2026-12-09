@@ -704,3 +704,71 @@ html{scroll-padding-top:68px}body{background:var(--me-bg)!important;color:var(--
   font-size:.72em!important;
   line-height:1!important;
 }
+
+/* Admin-managed section palettes; untouched defaults remain exactly as designed. */
+.section[data-custom-colors="true"]{background:var(--custom-section-bg,inherit)!important;color:var(--custom-section-text,inherit)!important}
+.section[data-custom-colors="true"]>*{color:var(--custom-section-text,inherit)}
+.section[data-custom-colors="true"] h2,.section[data-custom-colors="true"] h3,.section[data-custom-colors="true"] p,.section[data-custom-colors="true"] .section-kicker,.section[data-custom-colors="true"] .eyebrow,.section[data-custom-colors="true"] .event-label,.section[data-custom-colors="true"] .date-label,.section[data-custom-colors="true"] .intro,.section[data-custom-colors="true"] .verse,.section[data-custom-colors="true"] .gift-intro,.section[data-custom-colors="true"] .announcement-note p,.section[data-custom-colors="true"] .person p{color:var(--custom-section-text,inherit)!important}
+.section[data-custom-colors="true"] h2 i,.section[data-custom-colors="true"] .section-kicker span,.section[data-custom-colors="true"] .gift-heart,.section[data-custom-colors="true"] .note-flower,.section[data-custom-colors="true"] .and-mark,.section[data-custom-colors="true"] .gold-divider{color:var(--custom-section-accent,inherit)!important}
+
+
+/* SUPABASE-FIRST OPENING: blank canvas, then elegant center expansion */
+html,body{background:#f7f4ed}
+.opening{background:#f7f4ed;transition:background .7s ease}
+.opening.is-loading{background:#f7f4ed;cursor:wait}
+.opening.is-loading .opening-photo,
+.opening.is-loading .opening-shade{opacity:0!important}
+.opening.is-loading .opening-content{opacity:0!important;visibility:hidden;transform:scale(.72);filter:blur(8px)}
+.opening.data-ready{background:#202a23}
+.opening.data-ready .opening-photo{opacity:.88;transition:opacity .9s ease .12s}
+.opening.data-ready .opening-shade{opacity:1;transition:opacity .85s ease .1s}
+.opening.data-ready .opening-content{visibility:visible;animation:openingCenterReveal .95s cubic-bezier(.2,.78,.18,1) both}
+@keyframes openingCenterReveal{
+  0%{opacity:0;transform:scale(.72);filter:blur(8px)}
+  65%{opacity:1;filter:blur(0);transform:scale(1.025)}
+  100%{opacity:1;filter:blur(0);transform:scale(1)}
+}
+.opening-load-error{position:relative;z-index:2;width:min(90%,390px);padding:32px 26px;text-align:center;color:#45483e;background:#fffdf8;border:1px solid #d8c49a;box-shadow:0 20px 65px rgba(32,42,35,.12);animation:openingCenterReveal .5s ease both}
+.opening-load-error[hidden]{display:none}
+.loading-error-mark{display:block;color:#a98243;font:28px var(--serif)}
+.opening-load-error p{margin:10px 0 18px;font:italic 20px var(--serif)}
+.opening-load-error button{padding:12px 22px;border:1px solid #b99a62;background:#b99a62;color:#fff;font:700 10px var(--sans);letter-spacing:1.5px;text-transform:uppercase;cursor:pointer}
+@media(prefers-reduced-motion:reduce){
+  .opening.data-ready .opening-content,.opening-load-error{animation:none}
+  .opening.data-ready .opening-photo,.opening.data-ready .opening-shade{transition:none}
+}
+
+
+/* Foto tampil segera setelah file selesai dimuat; animasi hanya sentuhan ringan. */
+img.photo-reveal{
+  scale:.99;
+  transition:scale .16s ease-out;
+  will-change:scale;
+}
+img.photo-reveal.is-photo-visible{scale:1}
+@media(prefers-reduced-motion:reduce){
+  img.photo-reveal,
+  img.photo-reveal.is-photo-visible{scale:1;transition:none}
+}
+
+
+/* Foto konten: area kosong sampai foto asli siap, lalu tumbuh dari tengah. */
+img.photo-reveal{
+  opacity:0;
+  scale:.08;
+  filter:none;
+  transition:scale 1.05s cubic-bezier(.18,.72,.2,1), opacity .72s ease-out;
+  transform-origin:center center;
+  will-change:scale,opacity;
+}
+img.photo-reveal.is-photo-visible{
+  opacity:1;
+  scale:1;
+}
+@media(prefers-reduced-motion:reduce){
+  img.photo-reveal,
+  img.photo-reveal.is-photo-visible{
+    scale:1;
+    transition:none;
+  }
+}

@@ -2,7 +2,7 @@
   DATA UNDANGAN FACHRI MUHAMMAD & SYAHRIFAH
   Untuk mengubah data di kemudian hari, edit file config.js ini.
 */
-window.INVITATION = {
+const invitationConfig = {
   // Identitas pasangan
   groomName: "FACHRI MUHAMMAD",
   brideName: "SYAHRIFAH",
@@ -51,5 +51,8 @@ window.INVITATION = {
   maxGuestCount: 5,
   guestbookLimit: 20,
 
-  theme: "rustic"
+  theme: "minimalis"
 };
+
+if (typeof window !== 'undefined') window.INVITATION = invitationConfig;
+if (typeof module !== 'undefined' && module.exports) module.exports = invitationConfig;

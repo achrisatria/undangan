@@ -1,0 +1,24 @@
+FOTO PREVIEW KHUSUS FACHRI & ELLA
+
+File siap upload:
+assets/og-preview-fachri-ella.jpg
+
+Spesifikasi:
+- JPEG
+- 1200 x 843 px
+- sekitar 101 KB
+- Dibuat dari gambar pengumuman yang diberikan.
+
+Agar foto ini menjadi preview dinamis WhatsApp dan LINE:
+1. Deploy ulang proyek ini ke Vercel.
+2. Buka Admin > Semua Foto > Foto Preview WhatsApp.
+3. Pilih file assets/og-preview-fachri-ella.jpg dari folder proyek (atau salin ke HP/komputer).
+4. Tunggu upload berhasil.
+5. Klik Simpan semua foto.
+6. Bagikan link utama seperti biasa:
+   https://wedding-invitation-f-e.vercel.app/
+
+Catatan:
+File di folder assets adalah fallback metadata statis. Endpoint dinamis mengambil URL ogImage
+dari Supabase, jadi upload melalui Admin dan klik Simpan semua foto tetap diperlukan agar
+WhatsApp/LINE menerima foto ini dari data Supabase.

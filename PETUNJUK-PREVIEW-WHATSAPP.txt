@@ -1,0 +1,32 @@
+PREVIEW WHATSAPP / LINE — FILE FINAL
+
+Link utama tetap:
+https://wedding-invitation-f-e.vercel.app/
+
+File preview yang dipakai:
+assets/og-preview-fachri-ella.jpg
+JPEG 1200 x 843, sekitar 101 KB.
+
+PENTING:
+- Metadata Open Graph statis di index.html sekarang menunjuk ke URL gambar HTTPS absolut.
+- api/preview.js mengeluarkan metadata yang sama tanpa mengambil data Supabase terlebih dahulu.
+- vercel.json mengarahkan crawler sosial yang cocok ke api/preview.
+- Pengunjung biasa tetap membuka halaman undangan.
+- Foto preview ini dipatok ke artwork Fachri & Ella yang diberikan pengguna. Mengganti ogImage di admin tidak mengubah gambar preview sosial pada versi ini.
+
+DEPLOY:
+1. Ekstrak ZIP.
+2. Di Vercel, pastikan Root Directory adalah folder undangan-main (folder yang berisi index.html, vercel.json, api/, dan assets/).
+3. Deploy ulang.
+4. Pastikan file assets/og-preview-fachri-ella.jpg ikut ter-deploy.
+5. Bagikan link utama seperti biasa.
+
+PENGECEKAN SETELAH DEPLOY:
+- Buka https://wedding-invitation-f-e.vercel.app/assets/og-preview-fachri-ella.jpg?v=fachri-ella-20261210
+  dan pastikan gambar tampil.
+- Buka https://wedding-invitation-f-e.vercel.app/api/preview
+  dan periksa source HTML: og:image harus menuju file JPG di atas.
+- Link utama tetap sama.
+
+CACHE:
+WhatsApp dan LINE menyimpan preview lama. Server tidak dapat memaksa aplikasi menghapus cache lama. Metadata baru akan terlihat saat crawler melakukan fetch baru; jika aplikasi tetap menampilkan kartu lama yang sudah tersimpan, pengiriman pesan lama tidak dapat diperbarui dari sisi website.

@@ -1,0 +1,29 @@
+PERBAIKAN FINAL — WEBSITE UNDANGAN FACHRI & SYAHRIFAH
+
+LINK PUBLIK TETAP:
+https://wedding-invitation-f-e.vercel.app/
+
+PERUBAHAN PENTING:
+1. config.js sekarang dapat digunakan oleh browser dan API Vercel. Data undangan tetap sama.
+2. assets/data-loader.js mengirim Supabase publishable key hanya melalui header apikey (bukan Authorization Bearer), menambahkan batas waktu request, dan menjaga kredensial koneksi dari tertimpa data tabel.
+3. Foto preview sosial kini dibaca oleh api/preview.js langsung dari kolom data.ogImage pada invitation_settings di Supabase. Nama, deskripsi, URL foto, tipe, dan dimensi metadata dihasilkan dari data terkini.
+4. vercel.json mengarahkan crawler WhatsApp/Meta, LINE, Telegram, Twitter/X, Discord, Slack, LinkedIn, dan Pinterest ke API preview. Pengunjung browser biasa tetap menerima index.html.
+5. Metadata statis index.html menjadi fallback konsisten (Fachri Muhammad & Syahrifah) dengan gambar og-wedding.png berukuran 1200x630.
+6. Semua file desain, CSS, fungsi undangan, admin, RSVP, buku tamu, musik, dan SQL dipertahankan.
+
+CARA DEPLOY:
+- Ekstrak ZIP.
+- Upload ISI folder wedding-main ke root repository Vercel (bukan folder wedding-main sebagai subfolder).
+- Pastikan config.js, index.html, vercel.json, api/, admin/, dan assets/ berada sejajar pada root.
+- Deploy ke Production.
+- Setelah deploy, tes URL utama di browser.
+- Untuk menguji crawler, gunakan Facebook Sharing Debugger dan masukkan URL utama.
+- Pastikan foto preview terbaru sudah disimpan pada admin > Semua foto > Foto preview WhatsApp, lalu klik Simpan semua foto.
+- Foto preview dari admin disimpan pada Supabase Storage dan URL-nya di invitation_settings.data.ogImage. API akan membaca nilai tersebut saat crawler meminta halaman.
+- Browser biasa tetap memakai URL utama yang sama.
+
+PENTING:
+- API preview memerlukan row invitation_settings yang dapat dibaca secara publik oleh policy SELECT yang sudah dibuat pada supabase-tahap9-admin.sql.
+- Jika API tidak dapat membaca Supabase, API menggunakan gambar fallback og-wedding.png; lihat log Vercel Function untuk detail error.
+- Cache yang sudah disimpan WhatsApp/LINE tidak bisa dipaksa dihapus oleh kode website. Setelah deployment, lakukan refresh cache melalui debugger Meta jika diperlukan. LINE dapat tetap menampilkan cache lama sampai platform memperbaruinya.
+- Jangan pernah menaruh Supabase secret/service_role key pada config.js. Publishable key yang sudah ada memang boleh berada di browser.

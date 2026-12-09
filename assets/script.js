@@ -51,19 +51,10 @@
     }
   };
 
+  // Social preview (Open Graph/Twitter) is intentionally fixed in index.html.
+  // Do not overwrite og:image from Supabase here: older ogImage values in the
+  // database could silently replace the current preview artwork after page load.
   setMeta('meta[name="description"]', 'content', pageDescription);
-  setMeta('meta[property="og:title"]', 'content', pageTitle);
-  setMeta('meta[property="og:description"]', 'content', pageDescription);
-  setMeta('meta[name="twitter:title"]', 'content', pageTitle);
-  setMeta('meta[name="twitter:description"]', 'content', pageDescription);
-  const socialImage = clean(data.ogImage) || 'assets/og-wedding.png';
-  try {
-    const absoluteSocialImage = new URL(socialImage, window.location.href).href;
-    setMeta('meta[property="og:image"]', 'content', absoluteSocialImage);
-    setMeta('meta[name="twitter:image"]', 'content', absoluteSocialImage);
-  } catch (_) {
-    console.warn('URL gambar preview sosial tidak valid.');
-  }
 
   const initials = (name) =>
     Array.from(clean(name))[0]?.toLocaleUpperCase('id-ID') || 'N';
@@ -91,6 +82,30 @@
 
     return element;
   };
+
+  // Foto sengaja tetap kosong sampai file foto sebenarnya selesai dimuat.
+  // Setelah siap, foto tumbuh dari tengah; tidak pernah menampilkan SVG placeholder.
+  const preparePhotoReveal = (image) => {
+    if (!image || image.dataset.photoRevealReady === 'true') return;
+    image.classList.add('photo-reveal');
+    image.dataset.photoRevealReady = 'true';
+    const reveal = () => {
+      if (!image.naturalWidth) return;
+      image.classList.add('is-photo-visible');
+    };
+    image.addEventListener('load', reveal, { once: true });
+    image.addEventListener('error', () => {
+      image.classList.remove('is-photo-visible');
+      console.warn('Foto gagal dimuat:', image.currentSrc || image.src);
+    }, { once: true });
+    if (image.complete && image.naturalWidth > 0) reveal();
+  };
+
+  const prepareAllPhotos = (root = document) => {
+    root.querySelectorAll('#couplePhoto, #bridePhoto, #groomPhoto, #weddingGallery img').forEach(preparePhotoReveal);
+  };
+
+  prepareAllPhotos();
 
   // IDENTITAS DAN TEKS UNDANGAN
 
@@ -445,6 +460,19 @@
     }
   }
 
+  // Per-section color palette controlled from the admin dashboard.
+  const pageColors=data.pageColors&&typeof data.pageColors==='object'?data.pageColors:{};
+  const colorTargets=[['hero','.hero.section'],['couple','.couple.section'],['announcement','.announcement.section'],['gallery','.gallery.section'],['gift','.gift.section'],['rsvp-section','.rsvp-section.section'],['closing','.closing.section']];
+  const validColor=value=>/^#[0-9a-f]{6}$/i.test(String(value||''));
+  colorTargets.forEach(([key,selector])=>{
+    const section=document.querySelector(selector),colors=pageColors[key];
+    if(!section||!colors||typeof colors!=='object')return;
+    if(validColor(colors.background))section.style.setProperty('--custom-section-bg',colors.background);
+    if(validColor(colors.text))section.style.setProperty('--custom-section-text',colors.text);
+    if(validColor(colors.accent))section.style.setProperty('--custom-section-accent',colors.accent);
+    section.dataset.customColors='true';
+  });
+
   // Apply independent section backgrounds. Hide the old CSS background immediately,
   // then reveal the optimized image as soon as the new file is ready.
   const sectionBackgrounds = data.sectionBackgrounds && typeof data.sectionBackgrounds === 'object'
@@ -458,6 +486,21 @@
     ['rsvp-section','.rsvp-section.section'],
     ['closing','.closing.section']
   ];
+  // Background section dimuat saat mendekati layar agar tidak berebut bandwidth
+  // dengan foto utama. Tampilan dan pengaturan background tetap sama.
+  const pendingSectionBackgrounds = new Map();
+  const sectionBackgroundObserver = 'IntersectionObserver' in window
+    ? new IntersectionObserver((entries, observer) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          const load = pendingSectionBackgrounds.get(entry.target);
+          if (load) load();
+          pendingSectionBackgrounds.delete(entry.target);
+          observer.unobserve(entry.target);
+        });
+      }, { rootMargin: '350px 0px', threshold: 0 })
+    : null;
+
   sectionBackgroundTargets.forEach(([key,selector])=>{
     const section=document.querySelector(selector);
     if(!section)return;
@@ -478,7 +521,7 @@
     }
     section.classList.add('has-custom-section-background');
     layer.style.display='block';
-    layer.style.backgroundColor='#f1eee6';
+    layer.style.backgroundColor='transparent';
     const opacityValue=Number(settings.opacity??100);
     const opacity=Number.isFinite(opacityValue)?Math.max(0,Math.min(100,opacityValue)):100;
     const position=['left','center','right'].includes(settings.position)?settings.position:'center';
@@ -491,31 +534,46 @@
       image.style.transform=`scale(${zoom/100})`;
       return;
     }
-    // Do not leave the old image visible while the new one is downloading.
-    layer.replaceChildren();
-    const nextImage=new Image();
-    nextImage.alt='';
-    nextImage.decoding='async';
-    nextImage.fetchPriority='high';
-    nextImage.style.opacity=String(opacity/100);
-    nextImage.style.objectPosition=`${position} center`;
-    nextImage.style.transform=`scale(${zoom/100})`;
-    nextImage.dataset.sourceUrl=url;
-    nextImage.onload=()=>{
-      layer.replaceChildren(nextImage);
-      layer.style.backgroundColor='transparent';
-    };
-    nextImage.onerror=()=>{
+    const loadBackground = () => {
+      // Do not leave the old image visible while the new one is downloading.
       layer.replaceChildren();
-      layer.style.backgroundColor='#f1eee6';
-      console.error(`Gagal memuat background bagian ${key}:`,url);
+      const nextImage=new Image();
+      nextImage.alt='';
+      nextImage.decoding='async';
+      nextImage.fetchPriority='low';
+      nextImage.style.opacity=String(opacity/100);
+      nextImage.style.objectPosition=`${position} center`;
+      nextImage.style.transform=`scale(${zoom/100})`;
+      nextImage.dataset.sourceUrl=url;
+      nextImage.onload=()=>{
+        layer.replaceChildren(nextImage);
+        layer.style.backgroundColor='transparent';
+      };
+      nextImage.onerror=()=>{
+        layer.replaceChildren();
+        layer.style.backgroundColor='transparent';
+        console.error(`Gagal memuat background bagian ${key}:`,url);
+      };
+      nextImage.src=url;
     };
-    nextImage.src=url;
+    if (sectionBackgroundObserver) {
+      pendingSectionBackgrounds.set(section, loadBackground);
+      sectionBackgroundObserver.observe(section);
+    } else {
+      loadBackground();
+    }
   });
 
   const setPhoto = (selector, url) => {
     const img = document.querySelector(selector);
-    if (img && url) img.src = url;
+    if (img && url) {
+      preparePhotoReveal(img);
+      const isPrimaryPhoto = selector === '#couplePhoto';
+      img.loading = isPrimaryPhoto ? 'eager' : 'lazy';
+      img.fetchPriority = isPrimaryPhoto ? 'high' : 'low';
+      img.decoding = 'async';
+      img.src = url;
+    }
   };
   setPhoto('#couplePhoto', couplePhotoUrl);
   setPhoto('#bridePhoto', bridePhotoUrl);
@@ -546,8 +604,12 @@
       const figure = document.createElement('figure');
       if (index === 0) figure.className = 'gallery-large';
       const image = document.createElement('img');
-      image.src = url;
       image.alt = `Foto galeri ${index + 1}`;
+      preparePhotoReveal(image);
+      image.loading = 'lazy';
+      image.fetchPriority = 'low';
+      image.decoding = 'async';
+      image.src = url;
       figure.append(image);
       galleryRoot.append(figure);
     });
@@ -705,5 +767,13 @@
 
   updateCountdown();
   if (hasExactEventTime) window.setInterval(updateCountdown, 1000);
+
+  // Reveal only after Supabase data has been fetched and all invitation content is rendered.
+  const openingScreen = $('opening');
+  if (openingScreen) {
+    openingScreen.setAttribute('aria-busy', 'false');
+    openingScreen.classList.remove('is-loading');
+    openingScreen.classList.add('data-ready');
+  }
 
 })();

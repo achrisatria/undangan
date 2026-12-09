@@ -1,20 +1,16 @@
-/* Memuat data cloud bila tersedia, tetapi halaman utama tetap berjalan secara lokal. */
+/* Data undangan wajib dibaca dari Supabase sebelum konten personal dirender. */
 (() => {
   'use strict';
 
-  const loadScript = (src) => new Promise((resolve) => {
+  const loadScript = (src) => new Promise((resolve, reject) => {
     const script = document.createElement('script');
     script.src = src;
     script.onload = resolve;
-    script.onerror = () => {
-      console.warn(`Script tidak dapat dimuat: ${src}`);
-      resolve();
-    };
+    script.onerror = () => reject(new Error(`Script tidak dapat dimuat: ${src}`));
     document.body.appendChild(script);
   });
 
-  // Satu client Supabase dipakai bersama oleh pemuat data dan buku tamu.
-  // Ini mencegah beberapa GoTrueClient memakai storage key yang sama.
+  // Satu client dipakai bersama oleh pemuat data dan buku tamu.
   window.getInvitationSupabaseClient = function () {
     const cfg = window.INVITATION || {};
     if (!cfg.supabaseUrl || !cfg.supabaseAnonKey ||
@@ -22,45 +18,130 @@
     if (!window.__invitationSupabaseClient) {
       window.__invitationSupabaseClient = window.supabase.createClient(
         cfg.supabaseUrl,
-        cfg.supabaseAnonKey
+        cfg.supabaseAnonKey,
+        {
+          auth: {
+            persistSession: false,
+            autoRefreshToken: false,
+            detectSessionInUrl: false
+          }
+        }
       );
     }
     return window.__invitationSupabaseClient;
   };
 
-  async function loadInvitationData() {
-    const localConfig = window.INVITATION && typeof window.INVITATION === 'object'
-      ? window.INVITATION
-      : {};
-
-    if (window.supabase?.createClient && localConfig.supabaseUrl &&
-        localConfig.supabaseAnonKey && localConfig.invitationId) {
-      try {
-        const client = window.getInvitationSupabaseClient();
-        const { data, error } = await client
-          .from('invitation_settings')
-          .select('data')
-          .eq('invitation_id', localConfig.invitationId)
-          .maybeSingle();
-
-        if (error) {
-          console.warn('Data cloud tidak tersedia; memakai config lokal:', error.message);
-        } else if (data?.data && typeof data.data === 'object' && !Array.isArray(data.data)) {
-          window.INVITATION = { ...localConfig, ...data.data };
-        }
-      } catch (error) {
-        console.warn('Supabase tidak dapat digunakan; memakai config lokal:', error.message);
-      }
-    } else {
-      console.warn('Supabase SDK/konfigurasi tidak tersedia; memakai config lokal.');
+  function showLoadError(message) {
+    console.error('Undangan gagal dimuat dari Supabase:', message);
+    const opening = document.getElementById('opening');
+    const errorPanel = document.getElementById('openingLoadError');
+    if (opening) {
+      opening.classList.remove('is-loading', 'data-ready');
+      opening.classList.add('load-failed');
+      opening.setAttribute('aria-busy', 'false');
     }
-
-    await loadScript('assets/script.js');
-    await loadScript('assets/guestbook.js');
+    if (errorPanel) errorPanel.hidden = false;
+    const retry = document.getElementById('retryInvitationLoad');
+    if (retry && !retry.dataset.bound) {
+      retry.dataset.bound = 'true';
+      retry.addEventListener('click', () => window.location.reload());
+    }
   }
 
-  loadInvitationData().catch((error) => {
-    console.error('Kesalahan pemuatan undangan:', error);
-    loadScript('assets/script.js').then(() => loadScript('assets/guestbook.js'));
-  });
+  async function fetchInvitationData(localConfig) {
+    const endpoint = new URL(
+      `${String(localConfig.supabaseUrl).replace(/\/$/, '')}/rest/v1/invitation_settings`
+    );
+    endpoint.searchParams.set('select', 'data');
+    endpoint.searchParams.set('invitation_id', `eq.${localConfig.invitationId}`);
+    endpoint.searchParams.set('limit', '1');
+
+    const controller = new AbortController();
+    const timeoutId = window.setTimeout(() => controller.abort(), 20000);
+    let response;
+    try {
+      response = await fetch(endpoint.toString(), {
+      method: 'GET',
+      signal: controller.signal,
+      headers: {
+        // Supabase publishable keys are API keys, not JWTs.
+        // Send them only through apikey; do not put them in Authorization.
+        apikey: localConfig.supabaseAnonKey,
+        Accept: 'application/json'
+      },
+      cache: 'no-store',
+      priority: 'high'
+      });
+    } catch (error) {
+      if (error?.name === 'AbortError') {
+        throw new Error('Koneksi ke Supabase terlalu lama. Periksa internet lalu coba lagi.');
+      }
+      throw error;
+    } finally {
+      window.clearTimeout(timeoutId);
+    }
+    if (!response.ok) {
+      const detail = await response.text().catch(() => '');
+      throw new Error(`Supabase HTTP ${response.status}${detail ? `: ${detail.slice(0, 180)}` : ''}`);
+    }
+    const rows = await response.json();
+    const row = Array.isArray(rows) ? rows[0] : null;
+    if (!row?.data || typeof row.data !== 'object' || Array.isArray(row.data)) {
+      throw new Error('Data undangan tidak ditemukan di Supabase.');
+    }
+    return row.data;
+  }
+
+  async function loadInvitationData() {
+    const localConfig = window.INVITATION && typeof window.INVITATION === 'object'
+      ? window.INVITATION : {};
+
+    if (!localConfig.supabaseUrl || !localConfig.supabaseAnonKey ||
+        !localConfig.invitationId) {
+      throw new Error('Konfigurasi Supabase belum lengkap.');
+    }
+
+    // Ambil data langsung melalui REST Supabase, sambil mengunduh SDK
+    // untuk fitur buku tamu. Halaman utama tidak perlu menunggu SDK.
+    const sdkPromise = loadScript('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2') 
+      .then(() => true)
+      .catch((error) => {
+        console.error('SDK Supabase untuk buku tamu gagal dimuat:', error);
+        return false;
+      });
+    const invitationDataPromise = fetchInvitationData(localConfig);
+
+    const invitationData = await invitationDataPromise;
+    // Invitation content comes from Supabase, but connection identity must
+    // always remain the trusted local configuration.
+    window.INVITATION = {
+      ...localConfig,
+      ...invitationData,
+      supabaseUrl: localConfig.supabaseUrl,
+      supabaseAnonKey: localConfig.supabaseAnonKey,
+      invitationId: localConfig.invitationId
+    };
+
+    // Mulai unduh foto utama dan galeri seketika setelah URL dari Supabase
+    // diketahui, paralel dengan pemuatan script tampilan.
+    // Prioritaskan hanya foto utama. Foto profil dan galeri dimuat saat diperlukan
+    // agar tidak berebut bandwidth pada saat halaman pertama dibuka.
+    const primaryPhotoUrl = invitationData.couplePhoto;
+    if (typeof primaryPhotoUrl === 'string' && /^https?:\/\//i.test(primaryPhotoUrl.trim())) {
+      const primaryPhoto = new Image();
+      primaryPhoto.decoding = 'async';
+      primaryPhoto.fetchPriority = 'high';
+      primaryPhoto.loading = 'eager';
+      primaryPhoto.src = primaryPhotoUrl.trim();
+      window.__invitationPrimaryPhotoPreload = primaryPhoto;
+    }
+
+    // Konten undangan bisa dirender segera setelah data utama tersedia.
+    await loadScript('assets/script.js');
+
+    // Fitur RSVP/buku tamu tetap memakai SDK resmi setelah selesai dimuat.
+    if (await sdkPromise) await loadScript('assets/guestbook.js');
+  }
+
+  loadInvitationData().catch((error) => showLoadError(error?.message || String(error)));
 })();

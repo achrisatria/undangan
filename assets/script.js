@@ -28,52 +28,6 @@
       : []
   };
 
-  const DESIGN_PALETTE_VERSION = '2026-12-original-forest-ivory';
-  const applyDesignSettings = (design) => {
-    if (!design || typeof design !== 'object') return;
-    const root = document.documentElement;
-    const fonts = ['Cormorant Garamond','Georgia','Playfair Display','Lora'];
-    const bodyFonts = ['DM Sans','Manrope','Arial','Georgia','Lora'];
-    const heading = fonts.includes(design.headingFont) ? design.headingFont : 'Cormorant Garamond';
-    const body = bodyFonts.includes(design.bodyFont) ? design.bodyFont : 'DM Sans';
-    const align = design.align === 'left' ? 'left' : 'center';
-    const radius = design.radius === 'square' ? '4px' : design.radius === 'round' ? '24px' : '12px';
-    root.style.setProperty('--design-heading-font', `'${heading}', Georgia, serif`);
-    root.style.setProperty('--design-body-font', `'${body}', Arial, sans-serif`);
-    root.style.setProperty('--design-text-align', align);
-    root.style.setProperty('--design-radius', radius);
-    const defaults = {
-    opening:{background:'#23352D',heading:'#FFFDF7',text:'#E9E2D4',accent:'#D6B77A',card:'#2D4036',button:'#D6B77A',border:'#BDA878'},
-    header:{background:'#F7F4EC',heading:'#26352D',text:'#5C6258',accent:'#9A7A45',card:'#FFFEFA',button:'#26352D',border:'#D9CEB9'},
-    hero:{background:'#F4F1E8',heading:'#26352D',text:'#555B52',accent:'#927343',card:'#FFFEFA',button:'#26352D',border:'#D8CBB3'},
-    couple:{background:'#293B32',heading:'#FFFDF7',text:'#E9E4D8',accent:'#DCC18B',card:'#35483D',button:'#D6B77A',border:'#BFA879'},
-    announcement:{background:'#F7F4EC',heading:'#2B332C',text:'#555B52',accent:'#927343',card:'#FFFEFA',button:'#26352D',border:'#D9CEB9'},
-    gallery:{background:'#26372F',heading:'#FFFDF7',text:'#E9E4D8',accent:'#DCC18B',card:'#31443A',button:'#D6B77A',border:'#C5B184'},
-    gift:{background:'#F4F1E8',heading:'#2B332C',text:'#555B52',accent:'#927343',card:'#FFFEFA',button:'#26352D',border:'#D8CBB3'},
-    rsvp:{background:'#EAEDE5',heading:'#29372F',text:'#555D52',accent:'#927343',card:'#FFFEFA',button:'#29372F',border:'#CCD2C4'},
-    closing:{background:'#293B32',heading:'#FFFDF7',text:'#E9E4D8',accent:'#DCC18B',card:'#35483D',button:'#D6B77A',border:'#BFA879'},
-    footer:{background:'#1C2923',heading:'#E0C994',text:'#E8E3D8',accent:'#D0AE6B',card:'#26372F',button:'#D0AE6B',border:'#BDA878'}
-  };
-    // Migrate old editor palettes once: stale saved colors were responsible for washed-out/incorrect section colors.
-    const colors = design.paletteVersion === DESIGN_PALETTE_VERSION && design.sectionColors && typeof design.sectionColors === 'object' ? design.sectionColors : {};
-    Object.entries(defaults).forEach(([section, fields]) => Object.entries(fields).forEach(([field, fallback]) => {
-      const rawValue = colors[section]?.[field];
-      const value = typeof rawValue === 'string' ? rawValue.trim() : '';
-      const valid = /^#[0-9a-f]{6}$/i.test(value);
-      const variable = `--ec-${section}-${field}`;
-      if (valid && value.toLowerCase() !== fallback.toLowerCase()) {
-        root.style.setProperty(variable, value);
-      } else {
-        root.style.removeProperty(variable);
-      }
-    }));
-  };
-  applyDesignSettings(data.design);
-  window.addEventListener('message', event => {
-    if (event.origin !== window.location.origin || event.data?.type !== 'invitation-design-preview') return;
-    applyDesignSettings(event.data.design);
-  });
-
   const $ = (id) => document.getElementById(id);
   const coupleNames = [data.groomName, data.brideName]
     .filter(Boolean).join(' & ');
@@ -487,8 +441,8 @@
     }
   }
 
-  // Load section backgrounds only when their sections approach the viewport.
-  // This avoids downloading every large background during the initial page load.
+  // Apply independent section backgrounds. Hide the old CSS background immediately,
+  // then reveal the optimized image as soon as the new file is ready.
   const sectionBackgrounds = data.sectionBackgrounds && typeof data.sectionBackgrounds === 'object'
     ? data.sectionBackgrounds : {};
   const sectionBackgroundTargets = [
@@ -500,7 +454,16 @@
     ['rsvp-section','.rsvp-section.section'],
     ['closing','.closing.section']
   ];
-  const applySectionBackground = (key, section, layer) => {
+  sectionBackgroundTargets.forEach(([key,selector])=>{
+    const section=document.querySelector(selector);
+    if(!section)return;
+    let layer=section.querySelector(':scope > .section-background-layer');
+    if(!layer){
+      layer=document.createElement('div');
+      layer.className='section-background-layer';
+      layer.setAttribute('aria-hidden','true');
+      section.prepend(layer);
+    }
     const settings=sectionBackgrounds[key]&&typeof sectionBackgrounds[key]==='object'?sectionBackgrounds[key]:{};
     const url=clean(settings.url);
     if(!url){
@@ -524,13 +487,12 @@
       image.style.transform=`scale(${zoom/100})`;
       return;
     }
+    // Do not leave the old image visible while the new one is downloading.
     layer.replaceChildren();
     const nextImage=new Image();
     nextImage.alt='';
     nextImage.decoding='async';
-    // IntersectionObserver di atas sudah mengatur kapan gambar mulai dimuat.
-    // Jangan gunakan loading='lazy' pada Image yang belum masuk DOM: ini dapat
-    // menunda fetch dan membuat background tidak pernah terpasang.
+    nextImage.fetchPriority='high';
     nextImage.style.opacity=String(opacity/100);
     nextImage.style.objectPosition=`${position} center`;
     nextImage.style.transform=`scale(${zoom/100})`;
@@ -545,32 +507,6 @@
       console.error(`Gagal memuat background bagian ${key}:`,url);
     };
     nextImage.src=url;
-  };
-  const backgroundObserver = 'IntersectionObserver' in window
-    ? new IntersectionObserver(entries=>{
-        entries.forEach(entry=>{
-          if(!entry.isIntersecting)return;
-          const {key,section,layer}=entry.target.__sectionBackgroundTask;
-          applySectionBackground(key,section,layer);
-          backgroundObserver.unobserve(section);
-        });
-      },{rootMargin:'500px 0px'})
-    : null;
-  sectionBackgroundTargets.forEach(([key,selector])=>{
-    const section=document.querySelector(selector);
-    if(!section)return;
-    let layer=section.querySelector(':scope > .section-background-layer');
-    if(!layer){
-      layer=document.createElement('div');
-      layer.className='section-background-layer';
-      layer.setAttribute('aria-hidden','true');
-      section.prepend(layer);
-    }
-    const configured=sectionBackgrounds[key]&&typeof sectionBackgrounds[key]==='object'&&clean(sectionBackgrounds[key].url);
-    if(configured)section.classList.add('has-custom-section-background');
-    section.__sectionBackgroundTask={key,section,layer};
-    if(backgroundObserver)backgroundObserver.observe(section);
-    else applySectionBackground(key,section,layer);
   });
 
   const setPhoto = (selector, url) => {

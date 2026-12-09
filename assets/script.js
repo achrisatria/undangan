@@ -28,6 +28,36 @@
       : []
   };
 
+  const applyDesignSettings = (design) => {
+    if (!design || typeof design !== 'object') return;
+    const safeColor = (value, fallback) => /^#[0-9a-f]{6}$/i.test(String(value || '')) ? value : fallback;
+    const fonts = ['Cormorant Garamond','Georgia','Playfair Display','Lora'];
+    const bodyFonts = ['Manrope','Arial','Georgia','Lora'];
+    const heading = fonts.includes(design.headingFont) ? design.headingFont : 'Cormorant Garamond';
+    const body = bodyFonts.includes(design.bodyFont) ? design.bodyFont : 'Manrope';
+    const align = design.align === 'left' ? 'left' : 'center';
+    const radius = design.radius === 'square' ? '4px' : design.radius === 'round' ? '24px' : '12px';
+    const root = document.documentElement;
+    const accent = safeColor(design.accent, '#b49a68');
+    const paper = safeColor(design.paper, '#f5f2eb');
+    const ink = safeColor(design.ink, '#292d26');
+    root.style.setProperty('--design-accent', accent);
+    root.style.setProperty('--design-paper', paper);
+    root.style.setProperty('--design-ink', ink);
+    root.style.setProperty('--gold', accent);
+    root.style.setProperty('--paper', paper);
+    root.style.setProperty('--ink', ink);
+    root.style.setProperty('--design-heading-font', `'${heading}', Georgia, serif`);
+    root.style.setProperty('--design-body-font', `'${body}', Arial, sans-serif`);
+    root.style.setProperty('--design-text-align', align);
+    root.style.setProperty('--design-radius', radius);
+  };
+  applyDesignSettings(data.design);
+  window.addEventListener('message', event => {
+    if (event.origin !== window.location.origin || event.data?.type !== 'invitation-design-preview') return;
+    applyDesignSettings(event.data.design);
+  });
+
   const $ = (id) => document.getElementById(id);
   const coupleNames = [data.groomName, data.brideName]
     .filter(Boolean).join(' & ');

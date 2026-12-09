@@ -282,7 +282,7 @@ img{max-width:100%}
 .opening-note{max-width:340px;margin:22px 0 0;color:#f0e8d9;font-size:16px;line-height:1.75}
 
 /* Main hero */
-.hero .eyebrow{color:#76613e;font-size:14px}
+.hero .eyebrow{color:#76613e;font-size:25px}
 .intro{max-width:570px;margin:24px auto 42px;color:#514e45;font-size:clamp(18px,2.1vw,22px);line-height:1.85}
 .main-photo{width:min(100%,540px);height:clamp(420px,62vw,680px);margin-inline:auto;border-width:7px}
 .names{max-width:760px;margin:36px auto 15px;color:#29352d;font-size:clamp(42px,6.4vw,72px);line-height:1.14;gap:clamp(8px,2vw,18px)}

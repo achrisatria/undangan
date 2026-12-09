@@ -611,6 +611,7 @@ html{scroll-padding-top:68px}body{background:var(--me-bg)!important;color:var(--
 .section>.section-background-layer{
   position:absolute!important;inset:0!important;z-index:0!important;
   display:block;overflow:hidden!important;pointer-events:none!important;
+  background-color:#f1eee6;contain:paint;
 }
 .section>.section-background-layer img{
   position:absolute!important;inset:0!important;width:100%!important;height:100%!important;
@@ -622,11 +623,6 @@ html{scroll-padding-top:68px}body{background:var(--me-bg)!important;color:var(--
 
 /* Performance and fallback for custom section backgrounds */
 .section.has-custom-section-background{background-image:none!important}
-.section>.section-background-layer{
-  background-color:#f1eee6;
-  contain:paint;
-  pointer-events:none!important;
-}
 .section>.section-background-layer img{
   display:block;
   will-change:opacity,transform;
@@ -737,27 +733,12 @@ html,body{background:#f7f4ed}
 }
 
 
-/* Foto tampil segera setelah file selesai dimuat; animasi hanya sentuhan ringan. */
-img.photo-reveal{
-  scale:.99;
-  transition:scale .16s ease-out;
-  will-change:scale;
-}
-img.photo-reveal.is-photo-visible{scale:1}
-@media(prefers-reduced-motion:reduce){
-  img.photo-reveal,
-  img.photo-reveal.is-photo-visible{scale:1;transition:none}
-}
-
-
-/* Foto konten: area kosong sampai foto asli siap, lalu tumbuh dari tengah. */
+/* Foto konten: tampil setelah file siap, dengan animasi ringan dari tengah. */
 img.photo-reveal{
   opacity:0;
   scale:.08;
-  filter:none;
-  transition:scale 1.05s cubic-bezier(.18,.72,.2,1), opacity .72s ease-out;
   transform-origin:center center;
-  will-change:scale,opacity;
+  transition:scale 1.05s cubic-bezier(.18,.72,.2,1),opacity .72s ease-out;
 }
 img.photo-reveal.is-photo-visible{
   opacity:1;

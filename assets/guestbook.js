@@ -1,11 +1,19 @@
 (function () {
+  'use strict';
+
+  // Mencegah listener dan permintaan awal terpasang lebih dari sekali.
+  if (window.__invitationGuestbookInitialized) return;
+
   const cfg = window.INVITATION || {};
   const byId = (id) => document.getElementById(id);
   const form = byId('rsvpForm');
   const list = byId('guestbookList');
   const status = byId('rsvpStatus');
   const section = byId('rsvp');
-  if (!section) return;
+  if (!section) {
+    window.__invitationGuestbookInitialized = true;
+    return;
+  }
 
   if (!cfg.enableRSVP && form) form.hidden = true;
   if (!cfg.enableGuestbook && list) list.closest('.guestbook-card').hidden = true;
@@ -51,68 +59,103 @@
     });
   }
 
+  let guestbookRequest = null;
+
   async function loadGuestbook() {
     if (!client || !cfg.enableGuestbook || !list) return;
-    const { data, error } = await client
-      .from('wedding_guestbook')
-      .select('guest_name,message,created_at')
-      .eq('invitation_id', cfg.invitationId)
-      .eq('is_approved', true)
-      .order('created_at', { ascending: false })
-      .limit(Math.max(1, Math.min(100, Number(cfg.guestbookLimit) || 20)));
-    if (error) {
-      list.textContent = 'Ucapan belum dapat dimuat. Silakan coba lagi nanti.';
-      console.error('Guestbook load error:', error.message);
-      return;
+    if (guestbookRequest) return guestbookRequest;
+
+    guestbookRequest = (async () => {
+      try {
+        const { data, error } = await client
+          .from('wedding_guestbook')
+          .select('guest_name,message,created_at')
+          .eq('invitation_id', cfg.invitationId)
+          .eq('is_approved', true)
+          .order('created_at', { ascending: false })
+          .limit(Math.max(1, Math.min(100, Number(cfg.guestbookLimit) || 20)));
+
+        if (error) throw error;
+        renderEntries(Array.isArray(data) ? data : []);
+      } catch (error) {
+        list.textContent = 'Ucapan belum dapat dimuat. Silakan coba lagi nanti.';
+        console.error('Guestbook load error:', error.message || error);
+      }
+    })();
+
+    try {
+      await guestbookRequest;
+    } finally {
+      guestbookRequest = null;
     }
-    renderEntries(data);
   }
 
   if (form) {
     form.addEventListener('submit', async (event) => {
       event.preventDefault();
       if (!client) {
-        showStatus('Hubungkan Supabase terlebih dahulu: isi Project URL dan Publishable Key di config.js.', true);
+        showStatus('Layanan RSVP belum siap. Periksa koneksi internet lalu coba lagi.', true);
         return;
       }
-      if (!byId('rsvpName') || !countInput || !byId('rsvpAttendance') || !byId('rsvpMessage')) {
+
+      const nameInput = byId('rsvpName');
+      const attendanceInput = byId('rsvpAttendance');
+      const messageInput = byId('rsvpMessage');
+      if (!nameInput || !countInput || !attendanceInput || !messageInput) {
         showStatus('Formulir belum lengkap. Muat ulang halaman.', true);
         return;
       }
-      const guestName = byId('rsvpName').value.trim();
-      const attendance = byId('rsvpAttendance').value;
+
+      const guestName = nameInput.value.trim();
+      const attendance = attendanceInput.value;
       const guestCount = Number(countInput.value);
-      const message = byId('rsvpMessage').value.trim();
-      if (!guestName || guestName.length > 100) return showStatus('Nama wajib diisi (maksimal 100 karakter).', true);
-      if (!['hadir', 'tidak_hadir'].includes(attendance)) return showStatus('Pilihan kehadiran tidak valid.', true);
-      if (!Number.isInteger(guestCount) || guestCount < 1 || guestCount > maxGuests) return showStatus('Jumlah tamu tidak valid.', true);
-      if (message.length > 500) return showStatus('Pesan maksimal 500 karakter.', true);
+      const message = messageInput.value.trim();
+
+      if (!guestName || guestName.length > 100) {
+        showStatus('Nama wajib diisi (maksimal 100 karakter).', true);
+        return;
+      }
+      if (!['hadir', 'tidak_hadir'].includes(attendance)) {
+        showStatus('Pilihan kehadiran tidak valid.', true);
+        return;
+      }
+      if (!Number.isInteger(guestCount) || guestCount < 1 || guestCount > maxGuests) {
+        showStatus('Jumlah tamu tidak valid.', true);
+        return;
+      }
+      if (message.length > 500) {
+        showStatus('Pesan maksimal 500 karakter.', true);
+        return;
+      }
 
       const submit = form.querySelector('button[type="submit"]');
-      submit.disabled = true;
+      if (submit?.disabled) return;
+      if (submit) submit.disabled = true;
       showStatus('Mengirim konfirmasi…', false);
-      let result;
+
+      let submitError = null;
       try {
-        result = await client.rpc('submit_wedding_response', {
+        const result = await client.rpc('submit_wedding_response', {
           p_invitation_id: cfg.invitationId,
           p_guest_name: guestName,
           p_attendance: attendance,
           p_guest_count: guestCount,
           p_message: message || null
         });
+        submitError = result?.error || null;
       } catch (error) {
+        submitError = error;
         console.error('RSVP network error:', error);
-        submit.disabled = false;
-        showStatus('Koneksi bermasalah. Periksa internet lalu coba lagi.', true);
+      } finally {
+        if (submit) submit.disabled = false;
+      }
+
+      if (submitError) {
+        console.error('RSVP submit error:', submitError.message || submitError);
+        showStatus('Belum berhasil dikirim. Periksa koneksi atau pengaturan Supabase, lalu coba lagi.', true);
         return;
       }
-      const { error } = result;
-      submit.disabled = false;
-      if (error) {
-        console.error('RSVP submit error:', error.message);
-        showStatus('Belum berhasil dikirim. Periksa pengaturan Supabase atau coba lagi.', true);
-        return;
-      }
+
       form.reset();
       countInput.value = '1';
       showStatus('Terima kasih. Konfirmasi dan pesan Anda berhasil dikirim.', false);
@@ -121,4 +164,6 @@
   }
 
   loadGuestbook();
+  // Tandai siap hanya setelah seluruh handler dan client berhasil disiapkan.
+  window.__invitationGuestbookInitialized = true;
 })();

@@ -384,27 +384,95 @@
       ? '<table><thead><tr><th>Nama</th><th>Kehadiran</th><th>Jumlah orang</th><th>Waktu</th></tr></thead><tbody>'+rows.map(r=>`<tr><td>${esc(r.guest_name)}</td><td>${esc(r.attendance==='hadir'?'Hadir':r.attendance==='tidak_hadir'?'Tidak hadir':r.attendance)}</td><td>${esc(r.guest_count)}</td><td>${r.created_at?new Date(r.created_at).toLocaleString('id-ID'):'-'}</td></tr>`).join('')+'</tbody></table>'
       : '<p class="muted">Tidak ada data yang cocok.</p>';
   }
+
   async function loadRsvp(){
-    const {data,error}=await client.from('wedding_rsvps').select('*').eq('invitation_id',invitationId).order('created_at',{ascending:false});
-    if(error){$('rsvpTable').textContent='Gagal memuat RSVP: '+error.message;return;}
-    rsvpRows=Array.isArray(data)?data:[];
-    renderRsvp();
+    $('rsvpTable').textContent='Memuat data RSVP…';
+    try{
+      const {data,error}=await client
+        .from('wedding_rsvps')
+        .select('guest_name,attendance,guest_count,created_at')
+        .eq('invitation_id',invitationId)
+        .order('created_at',{ascending:false});
+      if(error)throw error;
+      rsvpRows=Array.isArray(data)?data:[];
+      renderRsvp();
+    }catch(error){
+      $('rsvpTable').textContent='Gagal memuat RSVP: '+(error.message||'Periksa koneksi lalu coba lagi.');
+    }
   }
-  function exportRsvp(){
-    const rows=[['Nama','Kehadiran','Jumlah orang','Pesan','Waktu']];
-    rsvpRows.forEach(r=>rows.push([r.guest_name,r.attendance,r.guest_count,r.message,r.created_at]));
-    const csv='\ufeff'+rows.map(row=>row.map(value=>'"'+String(value??'').replace(/"/g,'""')+'"').join(',')).join('\r\n');
+
+  function csvCell(value){
+    let text=String(value??'');
+    // Cegah spreadsheet mengeksekusi teks tamu sebagai formula.
+    if(/^[\s]*[=+\-@]/.test(text))text="'"+text;
+    return '"'+text.replace(/"/g,'""')+'"';
+  }
+
+  function downloadCsv(rows,filename){
+    const csv='\ufeff'+rows.map(row=>row.map(csvCell).join(',')).join('\r\n');
     const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'});
     const url=URL.createObjectURL(blob);
-    const link=document.createElement('a');link.href=url;link.download=`rsvp-${invitationId}.csv`;
-    document.body.append(link);link.click();link.remove();URL.revokeObjectURL(url);
+    const link=document.createElement('a');
+    link.href=url;
+    link.download=filename;
+    document.body.append(link);
+    link.click();
+    link.remove();
+    window.setTimeout(()=>URL.revokeObjectURL(url),1000);
   }
-  async function loadBook(){const {data,error}=await client.from('wedding_guestbook').select('*').eq('invitation_id',invitationId).order('created_at',{ascending:false});if(error){$('guestbookTable').textContent=error.message;return;}$('guestbookTable').innerHTML=data.map(r=>`<article class="entry"><strong>${esc(r.guest_name)}</strong><p>${esc(r.message)}</p><small>${r.is_approved?'Tampil publik':'Belum disetujui'}</small><div>${!r.is_approved?`<button class="btn btn-light" data-approve="${r.id}">Setujui</button>`:''}<button class="btn btn-danger" data-delete="${r.id}">Hapus</button></div></article>`).join('')||'Belum ada ucapan.';}
+
+  function exportRsvp(){
+    // Pesan disimpan di wedding_guestbook, bukan di wedding_rsvps.
+    // Ekspor RSVP hanya berisi kolom yang benar-benar dimiliki tabel RSVP.
+    const rows=[
+      ['Nama','Kehadiran','Jumlah orang','Waktu'],
+      ...rsvpRows.map(r=>[r.guest_name,r.attendance,r.guest_count,r.created_at])
+    ];
+    downloadCsv(rows,`rsvp-${invitationId}.csv`);
+  }
+
+  async function loadBook(){
+    $('guestbookTable').textContent='Memuat ucapan…';
+    try{
+      const {data,error}=await client
+        .from('wedding_guestbook')
+        .select('id,guest_name,message,is_approved,created_at')
+        .eq('invitation_id',invitationId)
+        .order('created_at',{ascending:false});
+      if(error)throw error;
+      const rows=Array.isArray(data)?data:[];
+      $('guestbookTable').innerHTML=rows.map(r=>`<article class="entry"><strong>${esc(r.guest_name)}</strong><p>${esc(r.message)}</p><small>${r.is_approved?'Tampil publik':'Belum disetujui'}</small><div>${!r.is_approved?`<button class="btn btn-light" data-approve="${r.id}">Setujui</button>`:''}<button class="btn btn-danger" data-delete="${r.id}">Hapus</button></div></article>`).join('')||'Belum ada ucapan.';
+    }catch(error){
+      $('guestbookTable').textContent='Gagal memuat ucapan: '+(error.message||'Periksa koneksi lalu coba lagi.');
+    }
+  }
   $('refreshRsvp').onclick=loadRsvp;$('refreshGuestbook').onclick=loadBook;
   $('rsvpSearch')?.addEventListener('input',renderRsvp);
   $('rsvpFilter')?.addEventListener('change',renderRsvp);
   $('exportRsvp')?.addEventListener('click',exportRsvp);
-  $('guestbookTable').onclick=async e=>{const a=e.target.dataset.approve,d=e.target.dataset.delete;if(a){const {error}=await client.from('wedding_guestbook').update({is_approved:true}).eq('id',a);if(error)alert(error.message);await loadBook();}if(d&&confirm('Hapus ucapan ini?')){const {error}=await client.from('wedding_guestbook').delete().eq('id',d);if(error)alert(error.message);await loadBook();}};
+  $('guestbookTable').onclick=async e=>{
+    const button=e.target.closest('button[data-approve],button[data-delete]');
+    if(!button)return;
+    const approveId=button.dataset.approve;
+    const deleteId=button.dataset.delete;
+    button.disabled=true;
+    try{
+      if(approveId){
+        const {error}=await client.from('wedding_guestbook').update({is_approved:true}).eq('id',approveId);
+        if(error)throw error;
+      }else if(deleteId&&confirm('Hapus ucapan ini?')){
+        const {error}=await client.from('wedding_guestbook').delete().eq('id',deleteId);
+        if(error)throw error;
+      }else{
+        button.disabled=false;
+        return;
+      }
+      await loadBook();
+    }catch(error){
+      alert('Perubahan ucapan gagal: '+(error.message||'Kesalahan tidak diketahui'));
+      button.disabled=false;
+    }
+  };
   async function copyGuestLink(value,button){
     try{
       if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(value);}

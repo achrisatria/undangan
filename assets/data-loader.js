@@ -2,13 +2,30 @@
 (() => {
   'use strict';
 
-  const loadScript = (src) => new Promise((resolve, reject) => {
-    const script = document.createElement('script');
-    script.src = src;
-    script.onload = resolve;
-    script.onerror = () => reject(new Error(`Script tidak dapat dimuat: ${src}`));
-    document.body.appendChild(script);
-  });
+  // Setiap sumber script hanya boleh dimuat sekali pada halaman ini.
+  const scriptLoads = new Map();
+  const loadScript = (src) => {
+    const absoluteSrc = new URL(src, document.baseURI).href;
+    if (scriptLoads.has(absoluteSrc)) return scriptLoads.get(absoluteSrc);
+
+    const promise = new Promise((resolve, reject) => {
+      const script = document.createElement('script');
+      script.src = absoluteSrc;
+      script.onload = () => resolve();
+      script.onerror = () => {
+        script.remove();
+        reject(new Error(`Script tidak dapat dimuat: ${src}`));
+      };
+      document.body.appendChild(script);
+    }).catch((error) => {
+      // Izinkan percobaan ulang jika unduhan gagal.
+      scriptLoads.delete(absoluteSrc);
+      throw error;
+    });
+
+    scriptLoads.set(absoluteSrc, promise);
+    return promise;
+  };
 
   // Satu client dipakai bersama oleh pemuat data dan buku tamu.
   window.getInvitationSupabaseClient = function () {
@@ -134,20 +151,72 @@
     // Konten undangan bisa dirender segera setelah data utama tersedia.
     await loadScript('assets/script.js');
 
-    // Muat SDK resmi hanya saat bagian RSVP/buku tamu hampir terlihat.
-    // Promise tunggal mencegah pemuatan ganda jika observer terpicu berulang.
-    let guestbookLoadPromise;
+    // Muat SDK resmi hanya saat RSVP/buku tamu hampir terlihat.
+    // Promise tunggal dan cache loadScript mencegah script dimuat dua kali.
+    if (localConfig.enableRSVP === false && localConfig.enableGuestbook === false) {
+      return;
+    }
+
+    let guestbookLoadPromise = null;
+    let guestbookLoadState = 'idle';
+    const rsvpForm = document.getElementById('rsvpForm');
+    const rsvpStatus = document.getElementById('rsvpStatus');
+
     const loadGuestbookFeatures = () => {
-      if (!guestbookLoadPromise) {
-        guestbookLoadPromise = loadScript('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2')
-          .then(() => loadScript('assets/guestbook.js'))
-          .catch((error) => {
-            console.error('Fitur RSVP/buku tamu gagal dimuat:', error);
-            guestbookLoadPromise = null;
-          });
-      }
+      if (guestbookLoadState === 'ready') return Promise.resolve(true);
+      if (guestbookLoadPromise) return guestbookLoadPromise;
+
+      guestbookLoadState = 'loading';
+      guestbookLoadPromise = loadScript('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2')
+        .then(() => loadScript('assets/guestbook.js?v=js-fix-20261210-2'))
+        .then(() => {
+          // onload hanya memastikan file selesai diunduh; pastikan inisialisasi
+          // listener dan client di guestbook.js benar-benar selesai.
+          if (!window.__invitationGuestbookInitialized) {
+            throw new Error('Fitur RSVP/buku tamu belum berhasil diinisialisasi.');
+          }
+          guestbookLoadState = 'ready';
+          if (rsvpForm) {
+            rsvpForm.removeEventListener('submit', guardRsvpUntilReady, true);
+          }
+          return true;
+        })
+        .catch((error) => {
+          guestbookLoadState = 'error';
+          guestbookLoadPromise = null;
+          // Jika file sempat terunduh tetapi gagal diinisialisasi, izinkan
+          // percobaan ulang dengan URL yang sama.
+          scriptLoads.delete(new URL('assets/guestbook.js?v=js-fix-20261210-2', document.baseURI).href);
+          console.error('Fitur RSVP/buku tamu gagal dimuat:', error);
+          return false;
+        });
+
       return guestbookLoadPromise;
     };
+
+    // Jika pengunjung menekan Kirim sebelum script selesai dimuat,
+    // cegah submit native/reload dan minta pengunjung menekan Kirim kembali.
+    const guardRsvpUntilReady = (event) => {
+      if (guestbookLoadState === 'ready') return;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      if (rsvpStatus) {
+        rsvpStatus.textContent = 'Menyiapkan formulir. Silakan tunggu sebentar…';
+        rsvpStatus.style.color = '#59634c';
+      }
+      loadGuestbookFeatures().then((ready) => {
+        if (!rsvpStatus) return;
+        rsvpStatus.textContent = ready
+          ? 'Formulir sudah siap. Silakan tekan Kirim Konfirmasi kembali.'
+          : 'Formulir belum dapat dimuat. Periksa koneksi lalu coba lagi.';
+        rsvpStatus.style.color = ready ? '#59634c' : '#a33d32';
+      });
+    };
+
+    if (rsvpForm && localConfig.enableRSVP !== false) {
+      rsvpForm.addEventListener('submit', guardRsvpUntilReady, true);
+    }
+
     const rsvpSection = document.getElementById('rsvp');
     if (rsvpSection && 'IntersectionObserver' in window) {
       const guestbookObserver = new IntersectionObserver((entries, observer) => {

@@ -482,7 +482,9 @@
     const nextImage=new Image();
     nextImage.alt='';
     nextImage.decoding='async';
-    nextImage.loading='lazy';
+    // IntersectionObserver di atas sudah mengatur kapan gambar mulai dimuat.
+    // Jangan gunakan loading='lazy' pada Image yang belum masuk DOM: ini dapat
+    // menunda fetch dan membuat background tidak pernah terpasang.
     nextImage.style.opacity=String(opacity/100);
     nextImage.style.objectPosition=`${position} center`;
     nextImage.style.transform=`scale(${zoom/100})`;

@@ -413,15 +413,8 @@
       coverImage.className = 'cover-background-image';
       coverImage.alt = '';
       coverImage.setAttribute('aria-hidden', 'true');
-      coverImage.loading = 'eager';
-      coverImage.decoding = 'async';
-      coverImage.fetchPriority = 'high';
       coverLayer.replaceChildren(coverImage);
     }
-
-    coverImage.loading = 'eager';
-    coverImage.decoding = 'async';
-    coverImage.fetchPriority = 'high';
 
     const rawOpacity = Number(data.coverPhotoOpacity ?? 100);
     const coverOpacity = Number.isFinite(rawOpacity) ? Math.max(0, Math.min(100, rawOpacity)) : 100;

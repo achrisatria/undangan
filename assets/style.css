@@ -52,7 +52,7 @@ a{color:inherit}
 .hero{max-width:100%;padding-top:clamp(78px,9vw,116px);padding-bottom:clamp(86px,10vw,126px);background:radial-gradient(ellipse at 50% 5%,#fffefa 0,#f8f6f1 62%)}
 .hero>*{max-width:var(--reading)}
 .eyebrow{color:#9a8157}
-.hero .eyebrow{font-size:13px;letter-spacing:1.5px}
+.hero .eyebrow{font-size:25px;letter-spacing:1.5px}
 .intro{max-width:570px;margin:25px auto 38px;color:#77746a;font:italic clamp(19px,2.3vw,23px)/1.55 var(--serif)}
 .main-photo{position:relative;width:min(100%,560px);height:clamp(390px,60vw,660px);margin:0 auto;border:8px solid var(--white);outline:1px solid #d9c9a8;overflow:hidden;background:#e9e4d9;box-shadow:var(--shadow)}
 .main-photo:after{content:"";position:absolute;inset:8px;border:1px solid rgba(255,255,255,.72);pointer-events:none}

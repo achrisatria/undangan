@@ -28,6 +28,7 @@
       : []
   };
 
+  const DESIGN_PALETTE_VERSION = '2026-12-original-forest-ivory';
   const applyDesignSettings = (design) => {
     if (!design || typeof design !== 'object') return;
     const root = document.documentElement;
@@ -53,7 +54,8 @@
       closing:{background:'#29372f',heading:'#fffdf8',text:'#f1ede4',accent:'#e8d8b9',card:'#34443a',button:'#b08a4e',border:'#d8c39b'},
       footer:{background:'#222c25',heading:'#cdbb96',text:'#cdbb96',accent:'#b69a69',card:'#29332c',button:'#b08a4e',border:'#e5ddcf'}
     };
-    const colors = design.sectionColors && typeof design.sectionColors === 'object' ? design.sectionColors : {};
+    // Migrate old editor palettes once: stale saved colors were responsible for washed-out/incorrect section colors.
+    const colors = design.paletteVersion === DESIGN_PALETTE_VERSION && design.sectionColors && typeof design.sectionColors === 'object' ? design.sectionColors : {};
     Object.entries(defaults).forEach(([section, fields]) => Object.entries(fields).forEach(([field, fallback]) => {
       const value = colors[section]?.[field];
       const valid = /^#[0-9a-f]{6}$/i.test(String(value || ''));

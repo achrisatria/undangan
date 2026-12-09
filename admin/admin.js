@@ -87,16 +87,17 @@
     closing:{background:'#29372f',heading:'#fffdf8',text:'#f1ede4',accent:'#e8d8b9',card:'#34443a',button:'#b08a4e',border:'#d8c39b'},
     footer:{background:'#222c25',heading:'#cdbb96',text:'#cdbb96',accent:'#b69a69',card:'#29332c',button:'#b08a4e',border:'#e5ddcf'}
   };
-  const designDefaults={headingFont:'Cormorant Garamond',bodyFont:'DM Sans',align:'center',radius:'soft',sectionColors:{}};
+  const DESIGN_PALETTE_VERSION='2026-12-original-forest-ivory';
+  const designDefaults={headingFont:'Cormorant Garamond',bodyFont:'DM Sans',align:'center',radius:'soft',paletteVersion:DESIGN_PALETTE_VERSION,sectionColors:{}};
   const designFields={headingFont:'designHeading',bodyFont:'designBody',align:'designAlign',radius:'designRadius'};
-  function readDesign(){const saved=current.design||{};const sectionColors={};Object.entries(sectionColorDefaults).forEach(([section,values])=>{sectionColors[section]={...values,...(saved.sectionColors?.[section]||{})};});return {...designDefaults,...saved,sectionColors};}
-  function getDesignFromForm(){const d={...designDefaults,sectionColors:{}};Object.entries(designFields).forEach(([key,id])=>d[key]=$(id)?.value||designDefaults[key]);Object.entries(sectionColorDefaults).forEach(([section,values])=>{d.sectionColors[section]={};Object.keys(values).forEach(field=>{const input=document.querySelector(`[data-section-color="${section}.${field}"]`);d.sectionColors[section][field]=input?.value||values[field];});});return d;}
+  function readDesign(){const saved=current.design||{};const useSavedPalette=saved.paletteVersion===DESIGN_PALETTE_VERSION;const sectionColors={};Object.entries(sectionColorDefaults).forEach(([section,values])=>{sectionColors[section]={...values,...(useSavedPalette?(saved.sectionColors?.[section]||{}):{})};});return {...designDefaults,...saved,paletteVersion:DESIGN_PALETTE_VERSION,sectionColors};}
+  function getDesignFromForm(){const d={...designDefaults,paletteVersion:DESIGN_PALETTE_VERSION,sectionColors:{}};Object.entries(designFields).forEach(([key,id])=>d[key]=$(id)?.value||designDefaults[key]);Object.entries(sectionColorDefaults).forEach(([section,values])=>{d.sectionColors[section]={};Object.keys(values).forEach(field=>{const input=document.querySelector(`[data-section-color="${section}.${field}"]`);d.sectionColors[section][field]=input?.value||values[field];});});return d;}
   function applyDesignPreview(){const d=getDesignFromForm();const frame=$('designPreview');if(frame?.contentWindow){frame.contentWindow.postMessage({type:'invitation-design-preview',design:d},location.origin);}}
   function renderDesign(){const d=readDesign();Object.entries(designFields).forEach(([key,id])=>set(id,d[key]));document.querySelectorAll('[data-section-color]').forEach(input=>{const [section,field]=input.dataset.sectionColor.split('.');input.value=d.sectionColors[section][field];input.oninput=applyDesignPreview;});Object.values(designFields).forEach(id=>$(id).onchange=applyDesignPreview);applyDesignPreview();}
   $('designPreview').addEventListener('load',applyDesignPreview);
   $('reloadPreview').onclick=()=>{$('designPreview').contentWindow.location.reload();};
   $('saveDesign').onclick=()=>savePatch({design:getDesignFromForm()},'designStatus');
-  $('resetDesign').onclick=()=>{Object.entries(designFields).forEach(([key,id])=>set(id,designDefaults[key]));document.querySelectorAll('[data-section-color]').forEach(input=>{const [section,field]=input.dataset.sectionColor.split('.');input.value=sectionColorDefaults[section][field];});applyDesignPreview();status('designStatus','Warna default desain sebelumnya diterapkan. Klik Simpan desain untuk menyimpan.');};
+  $('resetDesign').onclick=()=>{Object.entries(designFields).forEach(([key,id])=>set(id,designDefaults[key]));document.querySelectorAll('[data-section-color]').forEach(input=>{const [section,field]=input.dataset.sectionColor.split('.');input.value=sectionColorDefaults[section][field];});applyDesignPreview();status('designStatus','Palet asli hijau forest, ivory, dan emas diterapkan. Klik Simpan desain untuk menyimpan.');};
 
   const originalLoad=load;
   session();

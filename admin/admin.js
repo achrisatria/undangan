@@ -75,16 +75,28 @@
   $('guestbookTable').onclick=async e=>{const a=e.target.dataset.approve,d=e.target.dataset.delete;if(a){const {error}=await client.from('wedding_guestbook').update({is_approved:true}).eq('id',a);if(error)alert(error.message);await loadBook();}if(d&&confirm('Hapus ucapan ini?')){const {error}=await client.from('wedding_guestbook').delete().eq('id',d);if(error)alert(error.message);await loadBook();}};
   $('makeLinks').onclick=()=>{const names=$('guestNames').value.split('\n').map(x=>x.trim()).filter(Boolean);$('guestLinks').replaceChildren();names.forEach(name=>{const url=new URL('../',location.href);url.searchParams.set('to',name);const a=document.createElement('a');a.className='link-item';a.href=url.href;a.target='_blank';a.rel='noopener';a.textContent=name+' — '+url.href;$('guestLinks').append(a);});};
 
-  const designDefaults={accent:'#b49a68',paper:'#f5f2eb',ink:'#292d26',headingFont:'Cormorant Garamond',bodyFont:'Manrope',align:'center',radius:'soft'};
-  const designFields={accent:'designAccent',paper:'designPaper',ink:'designInk',headingFont:'designHeading',bodyFont:'designBody',align:'designAlign',radius:'designRadius'};
-  function readDesign(){const d={...designDefaults,...(current.design||{})};return d;}
-  function applyDesignPreview(){const d={};Object.entries(designFields).forEach(([key,id])=>{d[key]=$(id)?.value||designDefaults[key];});const frame=$('designPreview');if(frame?.contentWindow){frame.contentWindow.postMessage({type:'invitation-design-preview',design:d},location.origin);} }
-  function renderDesign(){const d=readDesign();Object.entries(designFields).forEach(([key,id])=>set(id,d[key]));Object.values(designFields).forEach(id=>$(id).oninput=applyDesignPreview);applyDesignPreview();}
-  Object.values(designFields).forEach(id=>$(id).addEventListener('change',applyDesignPreview));
-  $('designPreview').addEventListener('load',()=>{applyDesignPreview();});
+  const sectionColorDefaults={
+    opening:{background:'#26332b',heading:'#fffdf7',text:'#f0e8d9',accent:'#e1c58f',card:'#26332b',button:'#b08a4e',border:'#e8d3ae'},
+    header:{background:'#faf8f3',heading:'#29332c',text:'#55584b',accent:'#b69a69',card:'#faf8f3',button:'#faf8f3',border:'#bfae8f'},
+    hero:{background:'#f8f6f1',heading:'#29352d',text:'#514e45',accent:'#78633f',card:'#fffefa',button:'#b08a4e',border:'#d9c9a8'},
+    couple:{background:'#29372f',heading:'#fffdf8',text:'#f0eadf',accent:'#e4c995',card:'#414b40',button:'#b08a4e',border:'#d3be95'},
+    announcement:{background:'#f8f6f1',heading:'#302e27',text:'#514e45',accent:'#765c32',card:'#fffefa',button:'#29372f',border:'#d8c7aa'},
+    gallery:{background:'#303b32',heading:'#fffdf8',text:'#f0eadf',accent:'#e4c995',card:'#34443a',button:'#b08a4e',border:'#e8d5b2'},
+    gift:{background:'#f8f6f1',heading:'#343229',text:'#514e45',accent:'#745b35',card:'#fffefa',button:'#29372f',border:'#d8c9b2'},
+    rsvp:{background:'#f0ece3',heading:'#302e27',text:'#514e45',accent:'#ad9365',card:'#fffefa',button:'#29372f',border:'#d8cbb7'},
+    closing:{background:'#29372f',heading:'#fffdf8',text:'#f1ede4',accent:'#e8d8b9',card:'#34443a',button:'#b08a4e',border:'#d8c39b'},
+    footer:{background:'#222c25',heading:'#cdbb96',text:'#cdbb96',accent:'#b69a69',card:'#29332c',button:'#b08a4e',border:'#e5ddcf'}
+  };
+  const designDefaults={headingFont:'Cormorant Garamond',bodyFont:'DM Sans',align:'center',radius:'soft',sectionColors:{}};
+  const designFields={headingFont:'designHeading',bodyFont:'designBody',align:'designAlign',radius:'designRadius'};
+  function readDesign(){const saved=current.design||{};const sectionColors={};Object.entries(sectionColorDefaults).forEach(([section,values])=>{sectionColors[section]={...values,...(saved.sectionColors?.[section]||{})};});return {...designDefaults,...saved,sectionColors};}
+  function getDesignFromForm(){const d={...designDefaults,sectionColors:{}};Object.entries(designFields).forEach(([key,id])=>d[key]=$(id)?.value||designDefaults[key]);Object.entries(sectionColorDefaults).forEach(([section,values])=>{d.sectionColors[section]={};Object.keys(values).forEach(field=>{const input=$(`[data-section-color="${section}.${field}"]`);d.sectionColors[section][field]=input?.value||values[field];});});return d;}
+  function applyDesignPreview(){const d=getDesignFromForm();const frame=$('designPreview');if(frame?.contentWindow){frame.contentWindow.postMessage({type:'invitation-design-preview',design:d},location.origin);}}
+  function renderDesign(){const d=readDesign();Object.entries(designFields).forEach(([key,id])=>set(id,d[key]));document.querySelectorAll('[data-section-color]').forEach(input=>{const [section,field]=input.dataset.sectionColor.split('.');input.value=d.sectionColors[section][field];input.oninput=applyDesignPreview;});Object.values(designFields).forEach(id=>$(id).onchange=applyDesignPreview);applyDesignPreview();}
+  $('designPreview').addEventListener('load',applyDesignPreview);
   $('reloadPreview').onclick=()=>{$('designPreview').contentWindow.location.reload();};
-  $('saveDesign').onclick=()=>{const d={};Object.entries(designFields).forEach(([key,id])=>d[key]=$(id).value);savePatch({design:d},'designStatus');};
-  $('resetDesign').onclick=()=>{Object.entries(designFields).forEach(([key,id])=>set(id,designDefaults[key]));applyDesignPreview();status('designStatus','Default diterapkan di preview. Klik Simpan desain jika ingin menyimpannya.');};
+  $('saveDesign').onclick=()=>savePatch({design:getDesignFromForm()},'designStatus');
+  $('resetDesign').onclick=()=>{Object.entries(designFields).forEach(([key,id])=>set(id,designDefaults[key]));document.querySelectorAll('[data-section-color]').forEach(input=>{const [section,field]=input.dataset.sectionColor.split('.');input.value=sectionColorDefaults[section][field];});applyDesignPreview();status('designStatus','Warna default desain sebelumnya diterapkan. Klik Simpan desain untuk menyimpan.');};
 
   const originalLoad=load;
   session();

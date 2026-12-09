@@ -30,27 +30,37 @@
 
   const applyDesignSettings = (design) => {
     if (!design || typeof design !== 'object') return;
-    const safeColor = (value, fallback) => /^#[0-9a-f]{6}$/i.test(String(value || '')) ? value : fallback;
+    const root = document.documentElement;
     const fonts = ['Cormorant Garamond','Georgia','Playfair Display','Lora'];
-    const bodyFonts = ['Manrope','Arial','Georgia','Lora'];
+    const bodyFonts = ['DM Sans','Manrope','Arial','Georgia','Lora'];
     const heading = fonts.includes(design.headingFont) ? design.headingFont : 'Cormorant Garamond';
-    const body = bodyFonts.includes(design.bodyFont) ? design.bodyFont : 'Manrope';
+    const body = bodyFonts.includes(design.bodyFont) ? design.bodyFont : 'DM Sans';
     const align = design.align === 'left' ? 'left' : 'center';
     const radius = design.radius === 'square' ? '4px' : design.radius === 'round' ? '24px' : '12px';
-    const root = document.documentElement;
-    const accent = safeColor(design.accent, '#b49a68');
-    const paper = safeColor(design.paper, '#f5f2eb');
-    const ink = safeColor(design.ink, '#292d26');
-    root.style.setProperty('--design-accent', accent);
-    root.style.setProperty('--design-paper', paper);
-    root.style.setProperty('--design-ink', ink);
-    root.style.setProperty('--gold', accent);
-    root.style.setProperty('--paper', paper);
-    root.style.setProperty('--ink', ink);
     root.style.setProperty('--design-heading-font', `'${heading}', Georgia, serif`);
     root.style.setProperty('--design-body-font', `'${body}', Arial, sans-serif`);
     root.style.setProperty('--design-text-align', align);
     root.style.setProperty('--design-radius', radius);
+    const defaults = {
+      opening:{background:'#26332b',heading:'#fffdf7',text:'#f0e8d9',accent:'#e1c58f',card:'#26332b',button:'#b08a4e',border:'#e8d3ae'},
+    header:{background:'#faf8f3',heading:'#29332c',text:'#55584b',accent:'#b69a69',card:'#faf8f3',button:'#faf8f3',border:'#bfae8f'},
+      hero:{background:'#f8f6f1',heading:'#29352d',text:'#514e45',accent:'#78633f',card:'#fffefa',button:'#b08a4e',border:'#d9c9a8'},
+      couple:{background:'#29372f',heading:'#fffdf8',text:'#f0eadf',accent:'#e4c995',card:'#414b40',button:'#b08a4e',border:'#d3be95'},
+      announcement:{background:'#f8f6f1',heading:'#302e27',text:'#514e45',accent:'#765c32',card:'#fffefa',button:'#29372f',border:'#d8c7aa'},
+      gallery:{background:'#303b32',heading:'#fffdf8',text:'#f0eadf',accent:'#e4c995',card:'#34443a',button:'#b08a4e',border:'#e8d5b2'},
+      gift:{background:'#f8f6f1',heading:'#343229',text:'#514e45',accent:'#745b35',card:'#fffefa',button:'#29372f',border:'#d8c9b2'},
+      rsvp:{background:'#f0ece3',heading:'#302e27',text:'#514e45',accent:'#ad9365',card:'#fffefa',button:'#29372f',border:'#d8cbb7'},
+      closing:{background:'#29372f',heading:'#fffdf8',text:'#f1ede4',accent:'#e8d8b9',card:'#34443a',button:'#b08a4e',border:'#d8c39b'},
+      footer:{background:'#222c25',heading:'#cdbb96',text:'#cdbb96',accent:'#b69a69',card:'#29332c',button:'#b08a4e',border:'#e5ddcf'}
+    };
+    const colors = design.sectionColors && typeof design.sectionColors === 'object' ? design.sectionColors : {};
+    Object.entries(defaults).forEach(([section, fields]) => Object.entries(fields).forEach(([field, fallback]) => {
+      const value = colors[section]?.[field];
+      const valid = /^#[0-9a-f]{6}$/i.test(String(value || ''));
+      const variable = `--ec-${section}-${field}`;
+      if (valid && value.toLowerCase() !== fallback.toLowerCase()) root.style.setProperty(variable, value);
+      else root.style.removeProperty(variable);
+    }));
   };
   applyDesignSettings(data.design);
   window.addEventListener('message', event => {

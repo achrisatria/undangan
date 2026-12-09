@@ -394,3 +394,9 @@ h1,h2,h3,.names,.signature-name,.opening-content h1{font-family:var(--design-hea
 .gold-divider,.section-kicker span,.verse-ref,.names em,.signature-ampersand{color:var(--design-accent)}
 .hero,.couple,.announcement,.gallery,.gift,.rsvp-section,.closing{ text-align:var(--design-text-align)}
 .main-photo,.gallery-item,.bank-card,.rsvp-card,.guestbook-card{border-radius:var(--design-radius)}
+
+/* Per-section background layers: always stay behind invitation content. */
+.section.has-custom-section-background{position:relative;isolation:isolate;overflow:hidden}
+.section-background-layer{position:absolute!important;inset:0!important;z-index:0!important;display:block;width:100%;height:100%;max-width:none!important;margin:0!important;overflow:hidden;pointer-events:none}
+.section-background-layer img{display:block;width:100%;height:100%;max-width:none;object-fit:cover;object-position:center center;transform-origin:center center}
+.section.has-custom-section-background>*:not(.section-background-layer){position:relative;z-index:1}

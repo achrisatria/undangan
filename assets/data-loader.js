@@ -43,12 +43,12 @@
       console.warn('Supabase SDK/konfigurasi tidak tersedia; memakai config lokal.');
     }
 
-    await loadScript('assets/script.js?v=20261209-p2');
-    await loadScript('assets/guestbook.js?v=20261209-p2');
+    await loadScript('assets/script.js?v=20261209-p3');
+    await loadScript('assets/guestbook.js?v=20261209-p3');
   }
 
   loadInvitationData().catch((error) => {
     console.error('Kesalahan pemuatan undangan:', error);
-    loadScript('assets/script.js?v=20261209-p2').then(() => loadScript('assets/guestbook.js?v=20261209-p2'));
+    loadScript('assets/script.js?v=20261209-p3').then(() => loadScript('assets/guestbook.js?v=20261209-p3'));
   });
 })();

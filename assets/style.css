@@ -633,3 +633,47 @@ html{scroll-padding-top:68px}body{background:var(--me-bg)!important;color:var(--
   display:block;
   will-change:opacity,transform;
 }
+
+/* Wedding couple names: smaller, centered, with the ampersand on its own line. */
+.opening-content h1{
+  font-size:clamp(38px,9.2vw,54px)!important;
+  gap:3px!important;
+}
+.opening-content h1 span{
+  font-size:.96em!important;
+  line-height:1.02!important;
+}
+.opening-content h1 i{
+  font-size:.48em!important;
+  line-height:1!important;
+  margin:1px 0!important;
+}
+.hero .names{
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:center!important;
+  justify-content:center!important;
+  gap:2px!important;
+  width:100%!important;
+  max-width:100%!important;
+  margin:28px auto 14px!important;
+  font-size:clamp(34px,5.2vw,60px)!important;
+  line-height:1.04!important;
+  text-align:center!important;
+}
+.hero .names span{
+  display:block!important;
+  max-width:100%!important;
+  text-align:center!important;
+}
+.hero .names em{
+  display:block!important;
+  margin:0!important;
+  font-size:.48em!important;
+  line-height:1!important;
+  font-style:italic!important;
+}
+@media(max-width:600px){
+  .hero .names{font-size:clamp(32px,8vw,48px)!important;gap:2px!important}
+  .opening-content h1{font-size:clamp(36px,9vw,49px)!important}
+}

@@ -1000,3 +1000,45 @@ body :where(h1,h2,h3,h4,h5,h6,p,span,strong,em,b,i,small,label,a,time,address,bl
   direction: rtl;
   unicode-bidi: isolate;
 }
+
+
+/* RESTORE ORIGINAL WEDDING GIFT + RSVP CARD ALIGNMENT.
+   Keep section headings centered; restore the previous left-aligned card interiors
+   and bank-row layout. No geometry, spacing, colors, or component behavior changes. */
+.gift .section-kicker,
+.gift > h2,
+.gift .gift-intro,
+.gift .gift-thanks { text-align:center!important; }
+.gift .bank-card,
+.gift .bank-item,
+.gift #bankList > div { text-align:left!important; }
+.gift .bank-heading {
+  display:flex!important;
+  flex-direction:row!important;
+  align-items:center!important;
+  justify-content:space-between!important;
+  text-align:left!important;
+}
+.gift .bank-heading strong,
+.gift .bank-heading span,
+.gift .account-number,
+.gift .account-owner,
+.gift .bank-card p,
+.gift .bank-card small { text-align:left!important; }
+.rsvp-section > .section-kicker,
+.rsvp-section > h2 { text-align:center!important; }
+.rsvp-card,
+.guestbook-card { text-align:left!important; }
+.rsvp-card h3,
+.guestbook-card h3 { text-align:center!important; }
+.rsvp-card label,
+.rsvp-card input,
+.rsvp-card select,
+.rsvp-card textarea,
+.rsvp-card .rsvp-status,
+.guestbook-card .guestbook-intro,
+.guestbook-card .guestbook-list,
+.guestbook-card .guestbook-list p,
+.guestbook-card .guestbook-list article,
+.guestbook-card .guestbook-list article * { text-align:left!important; }
+.rsvp-card .rsvp-submit { text-align:center!important; }

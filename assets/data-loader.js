@@ -149,7 +149,7 @@
     }
 
     // Konten undangan bisa dirender segera setelah data utama tersedia.
-    await loadScript('assets/script.js');
+    await loadScript('assets/script.js?v=typography-all-text-20261210-1');
 
     // Muat SDK resmi hanya saat RSVP/buku tamu hampir terlihat.
     // Promise tunggal dan cache loadScript mencegah script dimuat dua kali.

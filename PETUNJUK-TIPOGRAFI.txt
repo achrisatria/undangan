@@ -1,0 +1,12 @@
+PENGATURAN TIPOGRAFI / FONT
+
+1. Upload dan ganti file website menggunakan ZIP ini.
+2. Buka halaman Admin, lalu masuk ke tab "Tipografi & font".
+3. Pilih font judul, font isi, font dekoratif, dan font tulisan Arab.
+4. Atur ukuran nama pembuka, judul bagian, teks isi, label kecil, tulisan Arab, dan tombol.
+5. Klik "Simpan pengaturan font".
+6. Muat ulang halaman undangan. Jika browser masih menampilkan font lama, lakukan hard refresh.
+
+Pengaturan disimpan pada kolom data di tabel invitation_settings melalui mekanisme penyimpanan Admin yang sudah ada. Tidak diperlukan perubahan SQL atau tabel baru.
+
+Font alternatif dimuat sesuai pilihan yang digunakan. Font default tetap Cormorant Garamond, Manrope, Italianno, dan Amiri. Jika koneksi ke Google Fonts gagal, browser menggunakan font cadangan.

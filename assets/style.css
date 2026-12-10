@@ -425,7 +425,7 @@ html{scroll-padding-top:68px}body{background:var(--me-bg)!important;color:var(--
 .opening-shade{display:block!important;position:absolute!important;inset:0!important;background:linear-gradient(180deg,rgba(250,248,243,.68),rgba(250,248,243,.88) 48%,rgba(250,248,243,.96))!important}
 .opening-content{grid-column:1!important;grid-row:1!important;position:relative!important;z-index:2!important;width:min(100%,430px)!important;max-width:430px!important;min-height:0!important;margin:0 auto!important;padding:clamp(32px,7vh,62px) clamp(24px,7vw,52px)!important;display:flex!important;align-items:center!important;justify-content:center!important;text-align:center!important;color:var(--me-ink)!important;background:rgba(255,254,250,.88)!important;border:1px solid rgba(170,139,86,.55)!important;box-shadow:0 24px 70px rgba(58,48,32,.12)!important;backdrop-filter:blur(10px)!important}
 .opening-content:before{inset:8px!important;border:1px solid rgba(170,139,86,.25)!important}
-.smallcaps{font-size:9px!important;line-height:1.6!important;letter-spacing:.24em!important;color:var(--me-gold)!important}
+.smallcaps{font-size:17px!important;line-height:1.6!important;letter-spacing:.24em!important;color:var(--me-gold)!important}
 .ornament{font-size:18px!important;color:var(--me-gold)!important;margin:22px 0!important}
 .opening h1{font:400 clamp(42px,10vw,62px)/.98 var(--me-serif)!important;letter-spacing:.015em!important;color:var(--me-ink)!important;margin:0!important;overflow-wrap:anywhere}
 .opening h1 i{display:block!important;font-size:.48em!important;line-height:1.5!important;color:var(--me-gold)!important;margin:5px 0!important}

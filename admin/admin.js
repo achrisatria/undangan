@@ -346,15 +346,17 @@
     nameSize:46,coverSize:60,sectionSize:62,bodySize:14,smallSize:10,arabicSize:20,buttonSize:10,accountSize:22,formSize:13
   };
   const sharedFonts=['Playfair Display','Bodoni Moda','DM Serif Display','Cormorant Garamond','Lora','Libre Baskerville','EB Garamond','Merriweather','Manrope','Plus Jakarta Sans','Inter','DM Sans','Montserrat','Poppins','Open Sans','Lato','Roboto'];
+  const arabicFonts=['Amiri','Noto Naskh Arabic','Scheherazade New','Noto Sans Arabic','Cairo'];
+  const individualFonts=[...sharedFonts,...arabicFonts];
   const fontChoices={
     nameFont:sharedFonts,headingFont:sharedFonts,bodyFont:sharedFonts,labelFont:sharedFonts,
     scriptFont:['Manrope'],
-    arabicFont:['Amiri','Noto Naskh Arabic','Scheherazade New','Noto Sans Arabic','Cairo'],
+    arabicFont:arabicFonts,
     buttonFont:sharedFonts,accountFont:sharedFonts
   };
   const typographyInputIds=['typeNameFont','typeHeadingFont','typeBodyFont','typeLabelFont','typeScriptFont','typeArabicFont','typeButtonFont','typeAccountFont','typeNameSize','typeCoverSize','typeSectionSize','typeBodySize','typeSmallSize','typeArabicSize','typeButtonSize','typeAccountSize','typeFormSize'];
   const typographyFontQueries={
-    'Playfair Display':'Playfair+Display:wght@400;500;600;700','Bodoni Moda':'Bodoni+Moda:wght@400;500;600;700','DM Serif Display':'DM+Serif+Display:ital@0;1','Bodoni Moda':'Bodoni+Moda:wght@400;500;600;700','DM Serif Display':'DM+Serif+Display:ital@0;1','Cormorant Garamond':'Cormorant+Garamond:wght@400;500;600;700','Inter':'Inter:wght@400;500;600;700','Plus Jakarta Sans':'Plus+Jakarta+Sans:wght@400;500;600;700','Plus Jakarta Sans':'Plus+Jakarta+Sans:wght@400;500;600;700','Lora':'Lora:wght@400;500;600;700','Libre Baskerville':'Libre+Baskerville:wght@400;700','EB Garamond':'EB+Garamond:wght@400;500;600;700','Merriweather':'Merriweather:wght@400;700','Manrope':'Manrope:wght@400;500;600;700','DM Sans':'DM+Sans:wght@400;500;600;700','Montserrat':'Montserrat:wght@400;500;600;700','Poppins':'Poppins:wght@400;500;600;700','Open Sans':'Open+Sans:wght@400;600;700','Lato':'Lato:wght@400;700','Roboto':'Roboto:wght@400;500;700','Amiri':'Amiri:wght@400;700','Noto Naskh Arabic':'Noto+Naskh+Arabic:wght@400;500;600;700','Scheherazade New':'Scheherazade+New:wght@400;700','Noto Sans Arabic':'Noto+Sans+Arabic:wght@400;500;600;700','Cairo':'Cairo:wght@400;500;600;700'
+    'Playfair Display':'Playfair+Display:wght@400;500;600;700','Bodoni Moda':'Bodoni+Moda:wght@400;500;600;700','DM Serif Display':'DM+Serif+Display:ital@0;1','Cormorant Garamond':'Cormorant+Garamond:wght@400;500;600;700','Inter':'Inter:wght@400;500;600;700','Plus Jakarta Sans':'Plus+Jakarta+Sans:wght@400;500;600;700','Lora':'Lora:wght@400;500;600;700','Libre Baskerville':'Libre+Baskerville:wght@400;700','EB Garamond':'EB+Garamond:wght@400;500;600;700','Merriweather':'Merriweather:wght@400;700','Manrope':'Manrope:wght@400;500;600;700','DM Sans':'DM+Sans:wght@400;500;600;700','Montserrat':'Montserrat:wght@400;500;600;700','Poppins':'Poppins:wght@400;500;600;700','Open Sans':'Open+Sans:wght@400;600;700','Lato':'Lato:wght@400;700','Roboto':'Roboto:wght@400;500;700','Amiri':'Amiri:wght@400;700','Noto Naskh Arabic':'Noto+Naskh+Arabic:wght@400;500;600;700','Scheherazade New':'Scheherazade+New:wght@400;700','Noto Sans Arabic':'Noto+Sans+Arabic:wght@400;500;600;700','Cairo':'Cairo:wght@400;500;600;700'
   };
   const fontFieldIds={nameFont:'typeNameFont',headingFont:'typeHeadingFont',bodyFont:'typeBodyFont',labelFont:'typeLabelFont',scriptFont:'typeScriptFont',arabicFont:'typeArabicFont',buttonFont:'typeButtonFont',accountFont:'typeAccountFont'};
   const sizeFieldIds={nameSize:'typeNameSize',coverSize:'typeCoverSize',sectionSize:'typeSectionSize',bodySize:'typeBodySize',smallSize:'typeSmallSize',arabicSize:'typeArabicSize',buttonSize:'typeButtonSize',accountSize:'typeAccountSize',formSize:'typeFormSize'};
@@ -390,7 +392,7 @@
       if(typeof selector!=='string'||selector.length>500||!style||typeof style!=='object')return;
       try{doc.querySelectorAll(selector).forEach(el=>{
         const n=Number(style.size);if(Number.isFinite(n)&&n>=8&&n<=120)el.style.setProperty('font-size',`${n}px`,'important');
-        if(typeof style.font==='string'&&sharedFonts.includes(style.font))el.style.setProperty('font-family',`"${style.font}"`,'important');
+        if(typeof style.font==='string'&&individualFonts.includes(style.font))el.style.setProperty('font-family',`"${style.font}"`,'important');
         if(['left','center','right'].includes(style.align))el.style.setProperty('text-align',style.align,'important');
       });}catch(e){}
     });
@@ -418,7 +420,8 @@
       const saved=customTextStyles[selector]||{};
       const font=getComputedStyle(el).fontFamily.replace(/["']/g,'').split(',')[0].trim();
       $('textStyleTarget').textContent=`Tulisan: ${el.textContent.trim().slice(0,90)}`;
-      $('textStyleFont').value=sharedFonts.includes(saved.font)?saved.font:(sharedFonts.find(f=>font.toLowerCase().includes(f.toLowerCase()))||'Manrope');
+      const availableFont=individualFonts.find(f=>font.toLowerCase().includes(f.toLowerCase()));
+      $('textStyleFont').value=individualFonts.includes(saved.font)?saved.font:(availableFont||'Manrope');
       $('textStyleSize').value=saved.size||Math.round(parseFloat(getComputedStyle(el).fontSize)||14);
       $('textStyleAlign').value=['left','center','right'].includes(saved.align)?saved.align:getComputedStyle(el).textAlign;
       const dialog=$('textStyleDialog');
@@ -443,7 +446,7 @@
     applyIndividualTextStyle(false);
   };
   $('resetTextStyle').onclick=()=>applyIndividualTextStyle(true);
-  const individualFontOptions=[...new Set(sharedFonts)];
+  const individualFontOptions=[...new Set(individualFonts)];
   $('textStyleFont').innerHTML=individualFontOptions.map(name=>`<option value="${esc(name)}">${esc(name)}</option>`).join('');
   function typographyFontUrl(t){
     const customFamilies=Object.values(t.customTextStyles||{}).map(item=>item?.font).filter(Boolean);
@@ -456,17 +459,35 @@
     Object.entries({name:'nameFont',heading:'headingFont',body:'bodyFont',label:'labelFont',script:'scriptFont',arabic:'arabicFont',button:'buttonFont',account:'accountFont'}).forEach(([css,key])=>root.setProperty(`--font-${css}-family`,`"${t[key]}"`));
     Object.entries(sizeFieldIds).forEach(([key,id])=>root.setProperty(`--font-${key.replace('Size','')}-size`,`${t[key]}px`));
     root.setProperty('--font-cover-size',`${t.coverSize}px`);root.setProperty('--font-section-size',`${t.sectionSize}px`);root.setProperty('--font-body-size',`${t.bodySize}px`);root.setProperty('--font-small-size',`${t.smallSize}px`);root.setProperty('--font-arabic-size',`${t.arabicSize}px`);root.setProperty('--font-button-size',`${t.buttonSize}px`);root.setProperty('--font-account-size',`${t.accountSize}px`);root.setProperty('--font-form-size',`${t.formSize}px`);
-    let center=doc.getElementById('adminTypographyCenterStyle');
-    if(!center){center=doc.createElement('style');center.id='adminTypographyCenterStyle';doc.head.append(center);}
-    center.textContent='body :where(h1,h2,h3,h4,h5,h6,p,span,strong,em,b,i,small,label,a,time,address,blockquote,figcaption,dt,dd,li,.names,.person,.guest-name,.signature,.signature-name,.account-number,.account-owner,.bank-heading,.rsvp-status){text-align:center!important}.bank-card{text-align:center!important}.bank-heading{text-align:center!important}.rsvp-card input,.rsvp-card select,.rsvp-card textarea{text-align:center!important}';
+    // Keep the preview's layout/alignment identical to the public invitation.
+    // The public page already installs its own invitationTypographyAlignment
+    // rules from assets/script.js. Do not add a second, preview-only alignment
+    // stylesheet here: it made bank cards and RSVP controls differ from mobile.
+    const previewOnlyAlignment=doc.getElementById('adminTypographyCenterStyle');
+    if(previewOnlyAlignment)previewOnlyAlignment.remove();
     applyCustomTextStyles(doc,t);
     const href=typographyFontUrl(t);let link=doc.getElementById('adminLiveTypographyFonts');
-    if(href){if(!link){link=doc.createElement('link');link.id='adminLiveTypographyFonts';link.rel='stylesheet';doc.head.append(link);}if(link.href!==href)link.href=href;}else if(link)link.remove();
+    if(href){
+      if(!link){link=doc.createElement('link');link.id='adminLiveTypographyFonts';link.rel='stylesheet';doc.head.append(link);}
+      if(link.href!==href){
+        link.href=href;
+        link.onload=()=>{try{doc.fonts?.ready?.then(()=>window.requestAnimationFrame(()=>window.requestAnimationFrame(()=>{})));}catch(e){}};
+      }
+    }else if(link)link.remove();
   }
   function updateTypographyPreview(){
     const t=readTypographyForm(),frame=$('fullTypographyPreviewFrame');
     if(frame?.contentDocument?.documentElement){
-      try{applyTypographyToDocument(frame.contentDocument,t);enableDoubleClickTextSizing(frame.contentDocument);}
+      try{
+        const previewDoc=frame.contentDocument;
+        applyTypographyToDocument(previewDoc,t);
+        enableDoubleClickTextSizing(previewDoc);
+        // Repaint after the selected web fonts finish loading so the preview
+        // does not briefly show fallback fonts unlike the public page.
+        if(previewDoc.fonts?.ready)previewDoc.fonts.ready.then(()=>{
+          if(frame.contentDocument===previewDoc)previewDoc.documentElement.classList.add('admin-typography-fonts-ready');
+        }).catch(()=>{});
+      }
       catch(error){status('typographyStatus','Preview undangan tidak dapat diperbarui. Pastikan halaman Admin dan undangan berada pada domain yang sama.',true);}
     }
   }
@@ -487,18 +508,56 @@
   };
   fullPreviewFrame.src='../?adminTypographyPreview=1';
   const previewViewport=$('typographyPreviewViewport');
+  let previewDevice='desktop';
+  function syncPreviewViewportWidth(){
+    if(!previewViewport||!fullPreviewFrame)return;
+    // Render the actual invitation URL at a real CSS viewport width. The old
+    // phone-shaped frame reduced the iframe's content width and changed all
+    // mobile media-query breakpoints compared with the public page.
+    const isMobile=previewDevice==='mobile';
+    // On a phone, use the real visible CSS viewport width. window.innerWidth
+    // can be wider than the page's usable viewport (browser UI/zoom), which
+    // makes long closing text wrap differently from the public invitation.
+    const liveMobileWidth=Math.round(
+      window.visualViewport?.width || document.documentElement.clientWidth || window.innerWidth
+    );
+    const viewportWidth=isMobile
+      ? (window.innerWidth<=760 ? Math.max(280,liveMobileWidth) : 390)
+      : Math.max(1024,document.documentElement.clientWidth || window.innerWidth);
+    previewViewport.style.width=`${viewportWidth}px`;
+    previewViewport.style.maxWidth='none';
+    previewViewport.style.marginLeft=`calc(50% - ${viewportWidth/2}px)`;
+    previewViewport.style.marginRight='0';
+    previewViewport.classList.toggle('mobile-preview',isMobile);
+    fullPreviewFrame.style.width=`${viewportWidth}px`;
+    fullPreviewFrame.style.maxWidth='none';
+    fullPreviewFrame.style.height=isMobile?'820px':'900px';
+  }
   function setTypographyPreviewDevice(device){
-    const mobile=device==='mobile';previewViewport.classList.toggle('mobile-preview',mobile);
+    previewDevice=device==='mobile'?'mobile':'desktop';
+    const mobile=previewDevice==='mobile';
     $('previewMobile').classList.toggle('active',mobile);$('previewDesktop').classList.toggle('active',!mobile);
     $('previewMobile').setAttribute('aria-pressed',String(mobile));$('previewDesktop').setAttribute('aria-pressed',String(!mobile));
+    syncPreviewViewportWidth();
   }
   $('previewDesktop').onclick=()=>setTypographyPreviewDevice('desktop');
   $('previewMobile').onclick=()=>setTypographyPreviewDevice('mobile');
+  window.addEventListener('resize',()=>{if(previewDevice==='mobile')syncPreviewViewportWidth();});
   setTypographyPreviewDevice('desktop');
   $('resetTypography').onclick=()=>{current.typography={};renderTypography();status('typographyStatus','Pengaturan default dipulihkan. Klik Simpan pengaturan font untuk menerapkan.');};
-  $('saveTypography').onclick=()=>{
+  $('saveTypography').onclick=async()=>{
     const typography=readTypographyForm();
-    savePatch({typography},'typographyStatus');
+    const saved=await savePatch({typography},'typographyStatus');
+    if(!saved)return;
+    // Reload the same public invitation document after the database confirms
+    // the save. This verifies the persisted result, not only inline preview CSS.
+    const frame=$('fullTypographyPreviewFrame');
+    if(frame){
+      const previewUrl=new URL('../',window.location.href);
+      previewUrl.searchParams.set('adminTypographyPreview','1');
+      previewUrl.searchParams.set('typographySaved',String(Date.now()));
+      frame.src=previewUrl.href;
+    }
   };
 
   $('saveColors').onclick=()=>{

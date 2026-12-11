@@ -42,16 +42,25 @@
   const sizeLimits={nameSize:[16,100],coverSize:[20,100],sectionSize:[22,76],bodySize:[11,24],smallSize:[7,22],arabicSize:[12,48],buttonSize:[8,22],accountSize:[10,40],formSize:[10,24]};
   Object.entries(sizeLimits).forEach(([key,[min,max]])=>{const value=Number(savedTypography[key]);if(Number.isFinite(value))typography[key]=Math.max(min,Math.min(max,value));});
   // Per-element font sizes saved from the Admin full-page preview.
-  const allowedFontsForIndividual=['Playfair Display','Bodoni Moda','DM Serif Display','Cormorant Garamond','Lora','Libre Baskerville','EB Garamond','Merriweather','Manrope','Plus Jakarta Sans','Inter','DM Sans','Montserrat','Poppins','Open Sans','Lato','Roboto'];
+  const allowedFontsForIndividual=['Playfair Display','Bodoni Moda','DM Serif Display','Cormorant Garamond','Lora','Libre Baskerville','EB Garamond','Merriweather','Manrope','Plus Jakarta Sans','Inter','DM Sans','Montserrat','Poppins','Open Sans','Lato','Roboto','Amiri','Noto Naskh Arabic','Scheherazade New','Noto Sans Arabic','Cairo'];
   const customTextStyles=savedTypography.customTextStyles&&typeof savedTypography.customTextStyles==='object'?savedTypography.customTextStyles:{};
-  Object.entries(customTextStyles).forEach(([selector,style])=>{
-    if(typeof selector!=='string'||selector.length>500||!style||typeof style!=='object')return;
-    try{document.querySelectorAll(selector).forEach(element=>{
-      const size=Number(style.size);if(Number.isFinite(size)&&size>=8&&size<=120)element.style.setProperty('font-size',`${size}px`,'important');
-      if(typeof style.font==='string'&&allowedFontsForIndividual.includes(style.font))element.style.setProperty('font-family',`"${style.font}"`,'important');
-      if(['left','center','right'].includes(style.align))element.style.setProperty('text-align',style.align,'important');
-    });}catch(error){}
-  });
+  // Apply per-element typography only after the invitation has completed its
+  // initial DOM updates. This avoids selectors binding to an intermediate
+  // state and ensures the public URL uses the same final elements as Admin.
+  function applySavedCustomTextStyles(){
+    Object.entries(customTextStyles).forEach(([selector,style])=>{
+      if(typeof selector!=='string'||selector.length>500||!style||typeof style!=='object')return;
+      try{
+        const matches=document.querySelectorAll(selector);
+        matches.forEach(element=>{
+          const size=Number(style.size);
+          if(Number.isFinite(size)&&size>=8&&size<=120)element.style.setProperty('font-size',`${size}px`,'important');
+          if(typeof style.font==='string'&&allowedFontsForIndividual.includes(style.font))element.style.setProperty('font-family',`"${style.font}"`,'important');
+          if(['left','center','right'].includes(style.align))element.style.setProperty('text-align',style.align,'important');
+        });
+      }catch(error){console.warn('Pengaturan tipografi individual dilewati:',error);}
+    });
+  }
   const rootStyle=document.documentElement.style;
   Object.entries({name:'nameFont',heading:'headingFont',body:'bodyFont',label:'labelFont',script:'scriptFont',arabic:'arabicFont',button:'buttonFont',account:'accountFont'}).forEach(([css,key])=>rootStyle.setProperty(`--font-${css}-family`,`"${typography[key]}"`));
   rootStyle.setProperty('--me-serif','var(--font-heading-family)');rootStyle.setProperty('--me-sans','var(--font-body-family)');rootStyle.setProperty('--serif','var(--font-heading-family)');rootStyle.setProperty('--sans','var(--font-body-family)');rootStyle.setProperty('--script','var(--font-script-family)');
@@ -59,7 +68,8 @@
   const googleFontQueries={
     'Playfair Display':'Playfair+Display:wght@400;500;600;700','Bodoni Moda':'Bodoni+Moda:wght@400;500;600;700','DM Serif Display':'DM+Serif+Display:ital@0;1','Cormorant Garamond':'Cormorant+Garamond:wght@400;500;600;700','Plus Jakarta Sans':'Plus+Jakarta+Sans:wght@400;500;600;700','Inter':'Inter:wght@400;500;600;700','Lora':'Lora:wght@400;500;600;700','Libre Baskerville':'Libre+Baskerville:wght@400;700','EB Garamond':'EB+Garamond:wght@400;500;600;700','Merriweather':'Merriweather:wght@400;700','Manrope':'Manrope:wght@400;500;600;700','DM Sans':'DM+Sans:wght@400;500;600;700','Montserrat':'Montserrat:wght@400;500;600;700','Poppins':'Poppins:wght@400;500;600;700','Open Sans':'Open+Sans:wght@400;600;700','Lato':'Lato:wght@400;700','Roboto':'Roboto:wght@400;500;700','Amiri':'Amiri:wght@400;700','Noto Naskh Arabic':'Noto+Naskh+Arabic:wght@400;500;600;700','Scheherazade New':'Scheherazade+New:wght@400;700','Noto Sans Arabic':'Noto+Sans+Arabic:wght@400;500;600;700','Cairo':'Cairo:wght@400;500;600;700'
   };
-  const selectedGoogleFamilies=[...new Set(Object.values(allowedFonts).flatMap((_,i)=>Object.keys(allowedFonts).map(key=>typography[key])))].filter(name=>googleFontQueries[name]);
+  const customFontFamilies=Object.values(customTextStyles).map(style=>style&&typeof style==='object'?style.font:null).filter(name=>typeof name==='string'&&allowedFontsForIndividual.includes(name));
+  const selectedGoogleFamilies=[...new Set([...Object.keys(allowedFonts).map(key=>typography[key]),...customFontFamilies])].filter(name=>googleFontQueries[name]);
   if(selectedGoogleFamilies.length){const fontLink=document.createElement('link');fontLink.rel='stylesheet';fontLink.href=`https://fonts.googleapis.com/css2?${selectedGoogleFamilies.map(name=>`family=${googleFontQueries[name]}`).join('&')}&display=swap`;document.head.append(fontLink);}
   const typographyCenterStyle=document.createElement('style');typographyCenterStyle.id='invitationTypographyAlignment';typographyCenterStyle.textContent='body :where(h1,h2,h3,h4,h5,h6,p,span,strong,em,b,i,small,label,a,time,address,blockquote,figcaption,dt,dd,li,.names,.person,.guest-name,.signature,.signature-name,.account-number,.account-owner,.rsvp-status){text-align:center!important}.bank-card,.bank-heading{text-align:left!important}.bank-heading{display:flex!important;flex-direction:row!important;justify-content:space-between!important;align-items:center!important}.bank-heading span{text-align:right!important;white-space:nowrap!important}.rsvp-card input,.rsvp-card select,.rsvp-card textarea{text-align:center!important}';document.head.append(typographyCenterStyle);
 
@@ -804,6 +814,10 @@
 
   updateCountdown();
   if (hasExactEventTime) window.setInterval(updateCountdown, 1000);
+
+  // Apply individual typography after all invitation sections and text nodes
+  // have reached their final initial state, matching the public URL exactly.
+  applySavedCustomTextStyles();
 
   // Reveal only after Supabase data has been fetched and all invitation content is rendered.
   const openingScreen = $('opening');

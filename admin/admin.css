@@ -50,24 +50,18 @@
 .guest-copy-btn{flex:0 0 auto;white-space:nowrap}
 @media(max-width:560px){.guest-link-row{flex-direction:column}.guest-copy-btn{width:100%}}
 
-.typography-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.typography-card{min-width:0;padding:18px;border:1px solid var(--line);border-radius:14px;background:#fff}.typography-card h3{margin:0 0 16px}.typography-card small{font-size:11px;font-weight:400;color:var(--muted);line-height:1.45}.typography-card select{width:100%;padding:12px;border:1px solid #dcd9d0;border-radius:9px;background:#fff;color:var(--ink);font:14px Manrope,Arial,sans-serif}.typography-preview{--preview-heading:'Cormorant Garamond';--preview-body:'Manrope';--preview-script:'Italianno';--preview-arabic:'Amiri';margin-top:18px;padding:24px;border:1px solid var(--line);border-radius:12px;background:#fbf9f5;text-align:center}.typography-preview>span{font:700 10px var(--preview-body),Arial,sans-serif;letter-spacing:2px;color:var(--gold)}.typography-preview h3{font:500 36px var(--preview-heading),Georgia,serif;margin:14px 0 4px}.typography-preview p{font:italic 23px var(--preview-script),cursive;margin:0 0 16px}.typography-preview div{font:24px var(--preview-arabic),serif;line-height:1.8}.typography-note{font-size:12px}@media(max-width:760px){.typography-grid{grid-template-columns:1fr}}
+.typography-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.typography-card{min-width:0;padding:18px;border:1px solid var(--line);border-radius:14px;background:#fff}.typography-card h3{margin:0 0 16px}.typography-card small{font-size:11px;font-weight:400;color:var(--muted);line-height:1.45}.typography-card select{width:100%;padding:12px;border:1px solid #dcd9d0;border-radius:9px;background:#fff;color:var(--ink);font:14px Manrope,Arial,sans-serif}.typography-note{font-size:12px}@media(max-width:760px){.typography-grid{grid-template-columns:1fr}}
 
-/* Live typography preview controls: admin-only presentation */
-.typography-preview{--preview-cover-size:60px;--preview-section-size:32px;--preview-body-size:14px;--preview-small-size:10px;--preview-arabic-size:24px;--preview-button-size:10px}
-.typography-preview>span{font-size:var(--preview-small-size)!important}
-.typography-preview h3{font-size:clamp(24px,var(--preview-cover-size),60px)!important;font-family:var(--preview-heading),Georgia,serif!important}
-.typography-preview p{font-size:clamp(16px,var(--preview-section-size),42px)!important;font-family:var(--preview-script),cursive!important}
-.typography-preview div{font-size:var(--preview-arabic-size)!important;font-family:var(--preview-arabic),serif!important}
-.typography-preview small{display:inline-block;font:var(--preview-button-size) var(--preview-body),Arial,sans-serif!important}
-.typography-full-preview{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:18px;padding:16px;border:1px solid var(--line);border-radius:12px;background:#fff}
-.typography-full-preview p{margin:5px 0 0;color:var(--muted);font-size:12px;line-height:1.5}
-#fullTypographyPreviewFrame{display:block;width:100%;height:680px;margin-top:14px;border:1px solid var(--line);border-radius:12px;background:#fff}
-#fullTypographyPreviewFrame[hidden]{display:none}
-@media(max-width:650px){.typography-full-preview{align-items:stretch;flex-direction:column}.typography-full-preview .btn{width:100%}#fullTypographyPreviewFrame{height:560px}}
-/* Expanded all-text typography preview */
-.typography-preview{--preview-name-size:46px;--preview-cover-size:60px;--preview-section-size:32px;--preview-body-size:14px;--preview-small-size:10px;--preview-arabic-size:24px;--preview-button-size:10px;--preview-account-size:22px;text-align:center!important}
-.typography-preview *{text-align:center!important}
-.typography-preview h3{font-family:var(--preview-name),var(--preview-heading),Georgia,serif!important;font-size:var(--preview-name-size)!important}
-.typography-preview p{font-family:var(--preview-script),cursive!important}
-.typography-preview>span,.typography-preview small{font-family:var(--preview-label),Arial,sans-serif!important}
-.typography-preview div[lang="ar"]{font-family:var(--preview-arabic),serif!important}
+/* Live full invitation preview is embedded directly in the typography editor. */
+.typography-full-preview{display:block;margin-top:18px;padding:0;border:1px solid var(--line);border-radius:12px;background:#fff;overflow:hidden}#fullTypographyPreviewFrame{display:block;width:100%;height:850px;border:0;background:#f8f6f1}@media(max-width:650px){#fullTypographyPreviewFrame{height:680px}}
+.text-style-dialog{width:min(440px,calc(100% - 28px));border:1px solid var(--line);border-radius:16px;padding:22px;color:var(--ink);box-shadow:0 24px 80px #17181140}.text-style-dialog::backdrop{background:#17181180}.text-style-dialog h3{margin:0 0 8px;font:600 22px Manrope,Arial,sans-serif}.text-style-dialog form{display:grid;gap:14px}.text-style-dialog label{display:grid;gap:7px;font-size:13px;font-weight:700}.text-style-dialog input,.text-style-dialog select{width:100%;padding:11px;border:1px solid #dcd9d0;border-radius:9px;background:#fff;font:14px Manrope,Arial,sans-serif}.text-style-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px}.text-style-actions span{flex:1}
+
+
+.typography-presets{display:flex;align-items:center;justify-content:space-between;gap:18px;margin:0 0 18px;padding:16px;border:1px solid var(--line);border-radius:14px;background:#fbf9f5}
+.typography-presets p{margin:5px 0 0;color:var(--muted);font-size:12px;line-height:1.5}
+.preset-controls{display:flex;align-items:center;gap:8px;min-width:min(100%,520px)}
+.preset-controls select{flex:1;min-width:0;padding:12px;border:1px solid #dcd9d0;border-radius:9px;background:#fff;color:var(--ink);font:13px Manrope,Arial,sans-serif}
+@media(max-width:760px){.typography-presets{align-items:stretch;flex-direction:column}.preset-controls{min-width:0;flex-direction:column;align-items:stretch}.preset-controls .btn{width:100%}}
+
+
+.typography-preview-toolbar{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-top:18px}.typography-preview-toolbar .typography-note{margin:0}.preview-device-switch{display:flex;gap:8px}.preview-device-switch .active{background:#41483b!important;color:#fff!important}.typography-full-preview{transition:width .2s ease;margin-top:12px}.typography-full-preview.mobile-preview{width:min(390px,100%);margin-left:auto;margin-right:auto;border:8px solid #252525;border-radius:24px;box-shadow:0 8px 28px #17181120}.typography-full-preview.mobile-preview iframe{height:760px}.text-style-dialog select#textStyleAlign{width:100%;padding:11px;border:1px solid #dcd9d0;border-radius:9px;background:#fff;font:14px Manrope,Arial,sans-serif}

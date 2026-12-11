@@ -5,7 +5,7 @@
 :root{
   --paper:#f8f6f1;--paper-deep:#f0ece3;--white:#fffefa;--ink:#302f29;--muted:#77746a;
   --forest:#29332c;--forest-soft:#354239;--gold:#b69a69;--gold-light:#d9c7a2;--line:#e5ddcf;
-  --serif:'Cormorant Garamond',Georgia,serif;--sans:'DM Sans',Arial,sans-serif;--script:'Italianno',cursive;
+  --serif:'Playfair Display',Georgia,serif;--sans:'Manrope',Arial,sans-serif;--script:'Manrope',Arial,sans-serif;
   --content:1040px;--reading:680px;--shadow:0 22px 60px rgba(45,39,28,.08)
 }
 *{box-sizing:border-box}
@@ -396,7 +396,7 @@ footer{background:#202c25;color:#ead9b8;padding:30px 20px}
 /* ===== BEGIN CONSOLIDATED: assets/minimalis-elegan.css ===== */
 
 /* MINIMALIS ELEGAN — complete layout redesign */
-:root{--me-bg:#fbf9f5;--me-paper:#fffefa;--me-ink:#39352f;--me-muted:#898176;--me-gold:#b69a68;--me-line:#e8e0d3;--me-soft:#f2eee7;--me-serif:'Cormorant Garamond',Georgia,serif;--me-sans:'Manrope',Arial,sans-serif}
+:root{--me-bg:#fbf9f5;--me-paper:#fffefa;--me-ink:#39352f;--me-muted:#898176;--me-gold:#b69a68;--me-line:#e8e0d3;--me-soft:#f2eee7;--me-serif:'Playfair Display',Georgia,serif;--me-sans:'Manrope',Arial,sans-serif}
 html{scroll-behavior:smooth;scroll-padding-top:76px}body{background:var(--me-bg)!important;color:var(--me-ink)!important;font-family:var(--me-sans)!important;font-size:14px;letter-spacing:.01em}*{box-sizing:border-box}img{display:block;max-width:100%}
 .opening{background:var(--me-bg)!important;color:var(--me-ink)!important;display:grid;grid-template-columns:minmax(0,1fr) minmax(320px,.8fr);align-items:center;gap:5vw;padding:7vh 9vw;min-height:100svh}.opening-photo{position:relative!important;inset:auto!important;grid-column:2;grid-row:1;width:100%;height:min(78vh,760px);border-radius:48% 48% 4px 4px;background:#e8e0d3!important;box-shadow:0 22px 65px #62533a18}.opening-shade{display:none!important}.opening-content{grid-column:1;grid-row:1;position:relative!important;z-index:2;max-width:520px;margin:auto!important;text-align:left!important;color:var(--me-ink)!important}.smallcaps,.opening-date,.to-label,.opening-note,.section-kicker,.date-label,.event-label,.countdown-title,.closing-greeting{font-family:var(--me-sans)!important;letter-spacing:.18em!important;font-size:9px!important;font-weight:600}.smallcaps{color:var(--me-gold)!important}.ornament{color:var(--me-gold)!important;margin:24px 0!important}.opening h1{font:400 clamp(48px,6vw,82px)/.88 var(--me-serif)!important;letter-spacing:-.04em!important;color:var(--me-ink)!important;margin:0 0 25px!important}.opening h1 i,.names em{color:var(--me-gold)!important;font-weight:400}.opening-date{color:var(--me-muted)!important;margin:25px 0 42px!important}.to-label{color:var(--me-muted)!important}.guest-name{font:italic 24px var(--me-serif)!important;margin:8px 0 24px!important}.open-button{background:var(--me-ink)!important;color:white!important;border:0!important;border-radius:2px!important;padding:15px 25px!important;letter-spacing:.1em;font-size:10px!important;text-transform:uppercase}.opening-note{color:var(--me-muted)!important;letter-spacing:.03em!important;font-size:11px!important;margin-top:22px!important}
 .navigation{height:66px!important;padding:0 8vw!important;background:#fbf9f5ed!important;border-bottom:1px solid var(--me-line)!important;backdrop-filter:blur(12px);color:var(--me-ink)!important}.monogram{font:500 25px var(--me-serif)!important;color:var(--me-ink)!important}.monogram span{color:var(--me-gold)!important}.music-button{border:1px solid var(--me-line)!important;background:transparent!important;color:var(--me-ink)!important;border-radius:30px!important;padding:9px 15px!important}
@@ -847,9 +847,9 @@ img.photo-reveal.is-photo-visible{
 
 /* ===== TYPOGRAPHY SYSTEM: controlled from Admin > Tipografi & font ===== */
 :root{
-  --font-heading-family:'Cormorant Garamond',Georgia,serif;
+  --font-heading-family:'Playfair Display',Georgia,serif;
   --font-body-family:'Manrope',Arial,sans-serif;
-  --font-script-family:'Italianno',cursive;
+  --font-script-family:'Manrope',Arial,sans-serif;
   --font-arabic-family:'Amiri',serif;
   --font-cover-size:60px;--font-section-size:62px;--font-body-size:14px;
   --font-small-size:10px;--font-arabic-size:20px;--font-button-size:10px;
@@ -863,7 +863,7 @@ body{font-family:var(--font-body-family)!important;font-size:var(--font-body-siz
 /* Arabic typography: explicitly targets real Arabic content and overrides Latin eyebrow styles. */
 .smallcaps.has-arabic,.arabic-text,[lang="ar"],[dir="rtl"]{font-family:var(--font-arabic-family)!important;font-size:var(--font-arabic-size)!important;font-weight:400!important;letter-spacing:normal!important;word-spacing:normal!important;line-height:1.9!important;text-transform:none!important;direction:rtl!important;unicode-bidi:isolate!important;font-kerning:normal;text-rendering:optimizeLegibility}
 .hero .eyebrow[lang="ar"],.hero .eyebrow.arabic-text{font-family:var(--font-arabic-family)!important;font-size:var(--font-arabic-size)!important;font-weight:400!important;letter-spacing:normal!important;line-height:1.9!important;direction:rtl!important;unicode-bidi:isolate!important;text-transform:none!important}
-.opening-note,.signature,.ornament{font-family:var(--font-script-family)!important}
+.opening-note,.signature,.signature-name{font-family:var(--font-script-family)!important;font-style:normal!important}.ornament{font-family:var(--font-heading-family)!important;font-style:normal!important}
 .open-button,.music-button,.map-button,.rsvp-submit{font-family:var(--font-body-family)!important;font-size:var(--font-button-size)!important}
 .intro,.verse,.event-time,.event-address,.gift-intro,.closing>p,.announcement-note p,.person p,.guestbook-intro,.event-panel p,.rsvp-card input,.rsvp-card select,.rsvp-card textarea{font-family:var(--font-body-family)!important;font-size:var(--font-body-size)!important}
 
@@ -938,7 +938,7 @@ body{font-family:var(--font-body-family)!important;font-size:var(--font-body-siz
   --font-name-family:var(--font-heading-family);
   --font-label-family:var(--font-body-family);
   --font-button-family:var(--font-body-family);
-  --font-account-family:var(--font-heading-family);
+  --font-account-family:var(--font-body-family);
   --font-name-size:46px;--font-account-size:22px;--font-form-size:13px;
 }
 body{font-family:var(--font-body-family)}
@@ -947,10 +947,10 @@ body{font-family:var(--font-body-family)}
 .names,.person h3,.person p,.guest-name,.signature,.signature-name{font-family:var(--font-name-family);font-size:var(--font-name-size)}
 .section h2{font-family:var(--font-heading-family);font-size:var(--font-section-size,62px)}
 .intro,.verse,.event-panel p,.announcement-note p,.gift-intro,.gift-thanks,.closing>p:not(.eyebrow),.guestbook-intro,.guestbook-entry p{font-family:var(--font-body-family);font-size:var(--font-body-size,14px)}
-.opening-note,.section-kicker span,.signature-name{font-family:var(--font-script-family)}
+.opening-note,.section-kicker span,.signature-name{font-family:var(--font-script-family);font-style:normal}
 [lang="ar"],[dir="rtl"],.arabic-text{font-family:var(--font-arabic-family);font-size:var(--font-arabic-size,20px);letter-spacing:0!important;line-height:1.9;direction:rtl}
 button,.open-button,.music-button,.map-button,.copy-button,.rsvp-submit{font-family:var(--font-button-family);font-size:var(--font-button-size,10px)}
-.bank-heading strong,.account-number,.account-owner{font-family:var(--font-account-family);font-size:var(--font-account-size,22px)}
+.bank-heading strong,.account-number,.account-owner{font-family:var(--font-account-family);font-size:var(--font-account-size,22px);font-style:normal}
 .rsvp-card label,.rsvp-card input,.rsvp-card select,.rsvp-card textarea,.rsvp-status{font-family:var(--font-button-family);font-size:var(--font-form-size,13px)}
 /* Requested alignment: all readable invitation text is centered without changing media/layout geometry. */
 /* Center readable text only; preserve flex/grid, controls, icons and media geometry. */
@@ -1000,7 +1000,6 @@ body :where(h1,h2,h3,h4,h5,h6,p,span,strong,em,b,i,small,label,a,time,address,bl
   direction: rtl;
   unicode-bidi: isolate;
 }
-
 
 /* RESTORE ORIGINAL WEDDING GIFT + RSVP CARD ALIGNMENT.
    Keep section headings centered; restore the previous left-aligned card interiors

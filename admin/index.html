@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Admin Undangan</title><link rel="preconnect" href="https://ajuedbojptgutfefszwt.supabase.co" crossorigin><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="stylesheet" href="admin.css?v=typography-all-text-20261210-1"></head>
+<title>Admin Undangan</title><link rel="preconnect" href="https://ajuedbojptgutfefszwt.supabase.co" crossorigin><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="stylesheet" href="admin.css?v=align-mobile-20261211-2"></head>
 <body><main class="shell">
 <header class="topbar"><div><p class="eyebrow">WEDDING INVITATION</p><h1>Dashboard Admin</h1><p>Kelola semua konten undangan dari satu tempat.</p></div><button id="logout" class="btn btn-light" hidden>Keluar</button></header>
 <section id="loginPanel" class="panel login"><h2>Masuk Admin</h2><label>Email<input id="email" type="email" autocomplete="username"></label><label>Password<input id="password" type="password" autocomplete="current-password"></label><button id="login" class="btn">Masuk</button><p id="loginStatus" class="status"></p></section>
@@ -14,13 +14,14 @@
 <section id="tab-colors" class="panel tab-panel" hidden><div class="section-head"><div><span class="eyebrow">DESIGN SYSTEM</span><h2>Warna setiap halaman</h2><p>Atur warna latar, teks, dan aksen untuk tiap bagian. Nilai awal mengikuti desain ivory-gold sebelumnya.</p></div><button id="resetColors" class="btn btn-light" type="button">Kembalikan warna awal</button></div><div id="colorEditor" class="color-editor"></div><div class="actions"><button id="saveColors" class="btn">Simpan warna halaman</button><span id="colorStatus" class="status"></span></div></section>
 <section id="tab-typography" class="panel tab-panel" hidden>
 <div class="section-head"><div><span class="eyebrow">TYPOGRAPHY SYSTEM</span><h2>Tipografi & jenis font</h2><p>Atur font seluruh nama dan tulisan undangan. Semua teks diratakan ke tengah; susunan foto dan elemen nonteks tetap dipertahankan.</p></div><button id="resetTypography" class="btn btn-light" type="button">Kembalikan default</button></div>
+
 <div class="typography-grid">
   <article class="typography-card"><h3>Jenis font</h3><div class="form-grid">
     <label>Font nama pengantin & nama tamu<select id="typeNameFont"></select><small>Nama lengkap, nama panggilan, orang tua, dan nama tamu.</small></label>
     <label>Font judul & heading<select id="typeHeadingFont"></select><small>Judul utama dan judul setiap bagian.</small></label>
     <label>Font teks isi<select id="typeBodyFont"></select><small>Paragraf, deskripsi, alamat, tanggal, dan informasi.</small></label>
     <label>Font label & keterangan<select id="typeLabelFont"></select><small>Label kecil, kicker, referensi, dan metadata.</small></label>
-    <label>Font dekoratif / sambung<select id="typeScriptFont"></select><small>Tanda tangan dan aksen tulisan dekoratif.</small></label>
+    <label>Font aksen & ornamen<select id="typeScriptFont"></select><small>Menggunakan Manrope agar seluruh aksen tetap bersih, konsisten, dan tanpa tulisan sambung.</small></label>
     <label>Font tulisan Arab<select id="typeArabicFont"></select><small>Khusus basmalah dan teks beraksara Arab.</small></label>
     <label>Font tombol & formulir<select id="typeButtonFont"></select><small>Tombol, label formulir, dan kontrol RSVP.</small></label>
     <label>Font rekening<select id="typeAccountFont"></select><small>Nama bank, nomor rekening, dan pemilik rekening.</small></label>
@@ -37,9 +38,19 @@
     <label>Ukuran tombol (px)<input id="typeButtonSize" type="number" min="8" max="20" step="1"></label>
   </div></article>
 </div>
-<div class="typography-preview" id="typographyPreview"><span>PRATINJAU LANGSUNG</span><h3>Fachri & Syahrifah</h3><p>Sepenggal cerita tentang kami.</p><div class="arabic-text" lang="ar" dir="rtl">بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيم</div><small>Detail acara · Dengan hormat · Wedding Gift</small></div>
-<div class="typography-full-preview"><div><strong>Preview seluruh undangan</strong><p>Pratinjau memakai halaman undangan asli. Perubahan font dan ukuran di editor diterapkan langsung di sini, tanpa menyimpan.</p></div><button id="toggleFullTypographyPreview" class="btn btn-light" type="button">Buka preview seluruh undangan</button><iframe id="fullTypographyPreviewFrame" title="Preview seluruh undangan" loading="lazy" hidden></iframe></div>
-<p class="muted typography-note">Pratinjau langsung tidak menyimpan perubahan. Klik Simpan pengaturan font jika hasilnya sudah sesuai. Font online membutuhkan koneksi internet.</p>
+<div class="typography-preview-toolbar"><p class="muted typography-note">Klik dua kali tulisan untuk mengatur font, ukuran, dan perataan. Pilih tampilan desktop atau mobile.</p><div class="preview-device-switch" role="group" aria-label="Ukuran preview"><button type="button" id="previewDesktop" class="btn btn-light active" aria-pressed="true">Desktop</button><button type="button" id="previewMobile" class="btn btn-light" aria-pressed="false">Mobile</button></div></div>
+<div class="typography-full-preview" id="typographyPreviewViewport"><iframe id="fullTypographyPreviewFrame" title="Undangan langsung — klik dua kali tulisan untuk mengedit font dan ukuran" loading="eager"></iframe></div>
+<dialog id="textStyleDialog" class="text-style-dialog">
+  <form method="dialog" id="textStyleForm">
+    <h3>Edit tulisan undangan</h3>
+    <p id="textStyleTarget" class="muted"></p>
+    <label>Jenis font<select id="textStyleFont"></select></label>
+    <label>Ukuran font (px)<input id="textStyleSize" type="number" min="8" max="120" step="1"></label>
+    <label>Perataan tulisan<select id="textStyleAlign"><option value="center">Rata tengah</option><option value="left">Rata kiri</option><option value="right">Rata kanan</option></select></label>
+    <div class="text-style-actions"><button type="button" id="resetTextStyle" class="btn btn-light">Gunakan default</button><span></span><button value="cancel" class="btn btn-light">Batal</button><button type="button" id="applyTextStyle" class="btn">Terapkan</button></div>
+  </form>
+</dialog>
+<p class="muted typography-note">Perubahan hanya disimpan setelah kamu menekan <strong>Simpan pengaturan font</strong>. Font online membutuhkan koneksi internet.</p>
 <div class="actions"><button id="saveTypography" class="btn">Simpan pengaturan font</button><span id="typographyStatus" class="status"></span></div>
 </section>
 <section id="tab-gallery" class="panel tab-panel" hidden><div class="section-head"><div><span class="eyebrow">OUR MOMENTS</span><h2>Kelola galeri</h2><p>Tambah foto, ganti foto, atau hapus foto galeri.</p></div><button id="addGallery" class="btn btn-light">+ Tambah foto</button></div><div id="galleryEditor" class="gallery-editor"></div><div class="actions"><button id="saveGallery" class="btn">Simpan galeri</button><span id="galleryStatus" class="status"></span></div></section>
@@ -48,4 +59,4 @@
 <section id="tab-guestbook" class="panel tab-panel" hidden><div class="section-head"><div><span class="eyebrow">UCAPAN & DOA</span><h2>Kelola ucapan</h2></div><button id="refreshGuestbook" class="btn btn-light">Muat ulang</button></div><div id="guestbookTable" class="entries">Memuat data…</div></section>
 <section id="tab-guests" class="panel tab-panel" hidden><div class="section-head"><div><span class="eyebrow">PERSONALISASI</span><h2>Nama tamu undangan</h2><p>Satu nama per baris. Sistem membuat tautan personal menggunakan parameter ?to=.</p></div></div><textarea id="guestNames" rows="8" placeholder="Bapak Ahmad&#10;Ibu Siti"></textarea><button id="makeLinks" class="btn">Buat tautan undangan</button><div id="guestLinks" class="entries"></div></section>
 </section><footer>Admin privat · Jangan bagikan akses akun admin.</footer></main>
-<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script defer src="../config.js"></script><script defer src="admin.js?v=typography-all-text-20261210-1"></script></body></html>
+<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script defer src="../config.js"></script><script defer src="admin.js?v=align-mobile-20261211-2"></script></body></html>

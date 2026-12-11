@@ -341,32 +341,113 @@
   }
   $('resetColors').onclick=()=>{current.pageColors={};renderColors();status('colorStatus','Warna awal dipulihkan. Klik Simpan warna halaman untuk menerapkan.');};
   const typographyDefaults={
-    nameFont:'Cormorant Garamond',headingFont:'Cormorant Garamond',bodyFont:'Manrope',labelFont:'Manrope',
-    scriptFont:'Italianno',arabicFont:'Amiri',buttonFont:'Manrope',accountFont:'Cormorant Garamond',
+    nameFont:'Playfair Display',headingFont:'Playfair Display',bodyFont:'Manrope',labelFont:'Manrope',
+    scriptFont:'Manrope',arabicFont:'Amiri',buttonFont:'Manrope',accountFont:'Manrope',
     nameSize:46,coverSize:60,sectionSize:62,bodySize:14,smallSize:10,arabicSize:20,buttonSize:10,accountSize:22,formSize:13
   };
-  const sharedFonts=['Cormorant Garamond','Playfair Display','Lora','Libre Baskerville','EB Garamond','Merriweather','Manrope','DM Sans','Montserrat','Poppins','Open Sans','Lato','Roboto'];
+  const sharedFonts=['Playfair Display','Bodoni Moda','DM Serif Display','Cormorant Garamond','Lora','Libre Baskerville','EB Garamond','Merriweather','Manrope','Plus Jakarta Sans','Inter','DM Sans','Montserrat','Poppins','Open Sans','Lato','Roboto'];
   const fontChoices={
     nameFont:sharedFonts,headingFont:sharedFonts,bodyFont:sharedFonts,labelFont:sharedFonts,
-    scriptFont:['Italianno','Great Vibes','Allura','Parisienne','Dancing Script'],
+    scriptFont:['Manrope'],
     arabicFont:['Amiri','Noto Naskh Arabic','Scheherazade New','Noto Sans Arabic','Cairo'],
     buttonFont:sharedFonts,accountFont:sharedFonts
   };
   const typographyInputIds=['typeNameFont','typeHeadingFont','typeBodyFont','typeLabelFont','typeScriptFont','typeArabicFont','typeButtonFont','typeAccountFont','typeNameSize','typeCoverSize','typeSectionSize','typeBodySize','typeSmallSize','typeArabicSize','typeButtonSize','typeAccountSize','typeFormSize'];
   const typographyFontQueries={
-    'Cormorant Garamond':'Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500','Playfair Display':'Playfair+Display:wght@400;500;600;700','Lora':'Lora:wght@400;500;600;700','Libre Baskerville':'Libre+Baskerville:wght@400;700','EB Garamond':'EB+Garamond:wght@400;500;600;700','Merriweather':'Merriweather:wght@400;700','Manrope':'Manrope:wght@400;500;600;700','DM Sans':'DM+Sans:wght@400;500;600;700','Montserrat':'Montserrat:wght@400;500;600;700','Poppins':'Poppins:wght@400;500;600;700','Open Sans':'Open+Sans:wght@400;600;700','Lato':'Lato:wght@400;700','Roboto':'Roboto:wght@400;500;700','Italianno':'Italianno','Great Vibes':'Great+Vibes','Allura':'Allura','Parisienne':'Parisienne','Dancing Script':'Dancing+Script:wght@400;500;600;700','Amiri':'Amiri:wght@400;700','Noto Naskh Arabic':'Noto+Naskh+Arabic:wght@400;500;600;700','Scheherazade New':'Scheherazade+New:wght@400;700','Noto Sans Arabic':'Noto+Sans+Arabic:wght@400;500;600;700','Cairo':'Cairo:wght@400;500;600;700'
+    'Playfair Display':'Playfair+Display:wght@400;500;600;700','Bodoni Moda':'Bodoni+Moda:wght@400;500;600;700','DM Serif Display':'DM+Serif+Display:ital@0;1','Bodoni Moda':'Bodoni+Moda:wght@400;500;600;700','DM Serif Display':'DM+Serif+Display:ital@0;1','Cormorant Garamond':'Cormorant+Garamond:wght@400;500;600;700','Inter':'Inter:wght@400;500;600;700','Plus Jakarta Sans':'Plus+Jakarta+Sans:wght@400;500;600;700','Plus Jakarta Sans':'Plus+Jakarta+Sans:wght@400;500;600;700','Lora':'Lora:wght@400;500;600;700','Libre Baskerville':'Libre+Baskerville:wght@400;700','EB Garamond':'EB+Garamond:wght@400;500;600;700','Merriweather':'Merriweather:wght@400;700','Manrope':'Manrope:wght@400;500;600;700','DM Sans':'DM+Sans:wght@400;500;600;700','Montserrat':'Montserrat:wght@400;500;600;700','Poppins':'Poppins:wght@400;500;600;700','Open Sans':'Open+Sans:wght@400;600;700','Lato':'Lato:wght@400;700','Roboto':'Roboto:wght@400;500;700','Amiri':'Amiri:wght@400;700','Noto Naskh Arabic':'Noto+Naskh+Arabic:wght@400;500;600;700','Scheherazade New':'Scheherazade+New:wght@400;700','Noto Sans Arabic':'Noto+Sans+Arabic:wght@400;500;600;700','Cairo':'Cairo:wght@400;500;600;700'
   };
   const fontFieldIds={nameFont:'typeNameFont',headingFont:'typeHeadingFont',bodyFont:'typeBodyFont',labelFont:'typeLabelFont',scriptFont:'typeScriptFont',arabicFont:'typeArabicFont',buttonFont:'typeButtonFont',accountFont:'typeAccountFont'};
   const sizeFieldIds={nameSize:'typeNameSize',coverSize:'typeCoverSize',sectionSize:'typeSectionSize',bodySize:'typeBodySize',smallSize:'typeSmallSize',arabicSize:'typeArabicSize',buttonSize:'typeButtonSize',accountSize:'typeAccountSize',formSize:'typeFormSize'};
   const sizeLimits={nameSize:[16,100],coverSize:[20,100],sectionSize:[22,76],bodySize:[11,24],smallSize:[7,22],arabicSize:[12,48],buttonSize:[8,22],accountSize:[10,40],formSize:[10,24]};
+  let customTextStyles={};
+  let activeTextEdit=null;
   function readTypographyForm(){
     const result={};
     Object.entries(fontFieldIds).forEach(([key,id])=>result[key]=$(id).value);
     Object.entries(sizeFieldIds).forEach(([key,id])=>result[key]=Number($(id).value)||typographyDefaults[key]);
+    result.customTextStyles={...customTextStyles};
     return result;
   }
+  function buildStableTextSelector(el,doc){
+    if(!el||!doc?.body||el===doc.body||el===doc.documentElement)return '';
+    if(el.id)return `#${CSS.escape(el.id)}`;
+    const parts=[];let node=el;
+    while(node&&node!==doc.body&&node.nodeType===1){
+      if(node.id){parts.unshift(`#${CSS.escape(node.id)}`);break;}
+      const tag=node.tagName.toLowerCase();
+      const classes=[...node.classList].filter(c=>!c.startsWith('admin-')).slice(0,2).map(c=>`.${CSS.escape(c)}`).join('');
+      const parent=node.parentElement;
+      const siblings=parent?[...parent.children].filter(x=>x.tagName===node.tagName):[];
+      const nth=siblings.length>1?`:nth-of-type(${siblings.indexOf(node)+1})`:'';
+      parts.unshift(`${tag}${classes}${nth}`);node=parent;
+    }
+    return parts.length?`body > ${parts.join(' > ')}`:'';
+  }
+  function applyCustomTextStyles(doc,t){
+    if(!doc?.body)return;
+    const map=t.customTextStyles&&typeof t.customTextStyles==='object'?t.customTextStyles:{};
+    Object.entries(map).forEach(([selector,style])=>{
+      if(typeof selector!=='string'||selector.length>500||!style||typeof style!=='object')return;
+      try{doc.querySelectorAll(selector).forEach(el=>{
+        const n=Number(style.size);if(Number.isFinite(n)&&n>=8&&n<=120)el.style.setProperty('font-size',`${n}px`,'important');
+        if(typeof style.font==='string'&&sharedFonts.includes(style.font))el.style.setProperty('font-family',`"${style.font}"`,'important');
+        if(['left','center','right'].includes(style.align))el.style.setProperty('text-align',style.align,'important');
+      });}catch(e){}
+    });
+  }
+  function findEditableTextElement(target){
+    let el=target?.nodeType===Node.TEXT_NODE?target.parentElement:target;
+    const blocked='script,style,svg,input,textarea,select,option,button,body,html,main,section,article,nav,form';
+    while(el&&el.nodeType===1&&!el.matches(blocked)){
+      const hasDirectText=[...el.childNodes].some(n=>n.nodeType===Node.TEXT_NODE&&n.textContent.trim());
+      if(hasDirectText&&el.textContent.trim())return el;
+      el=el.parentElement;
+    }
+    return null;
+  }
+  function enableDoubleClickTextSizing(doc){
+    if(!doc?.body||doc.body.dataset.adminTextSizing==='on')return;
+    doc.body.dataset.adminTextSizing='on';
+    const hint=doc.createElement('style');hint.id='adminTextSizingHint';hint.textContent='body :where(h1,h2,h3,h4,h5,h6,p,span,strong,em,b,i,small,label,a,time,address,blockquote,figcaption,li){cursor: text!important}';doc.head.append(hint);
+    doc.addEventListener('dblclick',event=>{
+      const el=findEditableTextElement(event.target);
+      if(!el)return;
+      event.preventDefault();event.stopPropagation();
+      const selector=buildStableTextSelector(el,doc);if(!selector)return;
+      activeTextEdit={doc,selector,el};
+      const saved=customTextStyles[selector]||{};
+      const font=getComputedStyle(el).fontFamily.replace(/["']/g,'').split(',')[0].trim();
+      $('textStyleTarget').textContent=`Tulisan: ${el.textContent.trim().slice(0,90)}`;
+      $('textStyleFont').value=sharedFonts.includes(saved.font)?saved.font:(sharedFonts.find(f=>font.toLowerCase().includes(f.toLowerCase()))||'Manrope');
+      $('textStyleSize').value=saved.size||Math.round(parseFloat(getComputedStyle(el).fontSize)||14);
+      $('textStyleAlign').value=['left','center','right'].includes(saved.align)?saved.align:getComputedStyle(el).textAlign;
+      const dialog=$('textStyleDialog');
+      if(typeof dialog.showModal==='function')dialog.showModal();else dialog.setAttribute('open','');
+    },true);
+  }
+  function applyIndividualTextStyle(reset=false){
+    if(!activeTextEdit)return;
+    const {doc,selector}=activeTextEdit;
+    if(reset)delete customTextStyles[selector];
+    else customTextStyles[selector]={font:$('textStyleFont').value,size:Number($('textStyleSize').value),align:$('textStyleAlign').value};
+    if(reset){activeTextEdit.el.style.removeProperty('font-size');activeTextEdit.el.style.removeProperty('font-family');activeTextEdit.el.style.removeProperty('text-align');}
+    else {activeTextEdit.el.style.setProperty('font-size',`${Number($('textStyleSize').value)}px`,'important');activeTextEdit.el.style.setProperty('font-family',`"${$('textStyleFont').value}"`,'important');activeTextEdit.el.style.setProperty('text-align',$('textStyleAlign').value,'important');}
+    applyTypographyToDocument(doc,readTypographyForm());
+    const dialog=$('textStyleDialog');if(typeof dialog.close==='function')dialog.close();else dialog.removeAttribute('open');
+    status('typographyStatus',reset?'Format tulisan dikembalikan ke font kategori.':'Font dan ukuran tulisan diterapkan pada preview. Klik Simpan pengaturan font untuk menyimpan.');
+    activeTextEdit=null;
+  }
+  $('applyTextStyle').onclick=()=>{
+    const n=Number($('textStyleSize').value);
+    if(!Number.isFinite(n)||n<8||n>120){status('typographyStatus','Ukuran font harus 8–120 px.',true);return;}
+    applyIndividualTextStyle(false);
+  };
+  $('resetTextStyle').onclick=()=>applyIndividualTextStyle(true);
+  const individualFontOptions=[...new Set(sharedFonts)];
+  $('textStyleFont').innerHTML=individualFontOptions.map(name=>`<option value="${esc(name)}">${esc(name)}</option>`).join('');
   function typographyFontUrl(t){
-    const families=[...new Set(Object.keys(fontFieldIds).map(key=>t[key]))].filter(name=>typographyFontQueries[name]);
+    const customFamilies=Object.values(t.customTextStyles||{}).map(item=>item?.font).filter(Boolean);
+    const families=[...new Set([...Object.keys(fontFieldIds).map(key=>t[key]),...customFamilies])].filter(name=>typographyFontQueries[name]);
     return families.length?`https://fonts.googleapis.com/css2?${families.map(name=>`family=${typographyFontQueries[name]}`).join('&')}&display=swap`:'';
   }
   function applyTypographyToDocument(doc,t){
@@ -378,35 +459,42 @@
     let center=doc.getElementById('adminTypographyCenterStyle');
     if(!center){center=doc.createElement('style');center.id='adminTypographyCenterStyle';doc.head.append(center);}
     center.textContent='body :where(h1,h2,h3,h4,h5,h6,p,span,strong,em,b,i,small,label,a,time,address,blockquote,figcaption,dt,dd,li,.names,.person,.guest-name,.signature,.signature-name,.account-number,.account-owner,.bank-heading,.rsvp-status){text-align:center!important}.bank-card{text-align:center!important}.bank-heading{text-align:center!important}.rsvp-card input,.rsvp-card select,.rsvp-card textarea{text-align:center!important}';
+    applyCustomTextStyles(doc,t);
     const href=typographyFontUrl(t);let link=doc.getElementById('adminLiveTypographyFonts');
     if(href){if(!link){link=doc.createElement('link');link.id='adminLiveTypographyFonts';link.rel='stylesheet';doc.head.append(link);}if(link.href!==href)link.href=href;}else if(link)link.remove();
   }
   function updateTypographyPreview(){
-    const t=readTypographyForm(),preview=$('typographyPreview');
-    Object.entries({name:'nameFont',heading:'headingFont',body:'bodyFont',label:'labelFont',script:'scriptFont',arabic:'arabicFont',button:'buttonFont',account:'accountFont'}).forEach(([css,key])=>preview.style.setProperty(`--preview-${css}`,`"${t[key]}"`));
-    Object.entries(sizeFieldIds).forEach(([key])=>preview.style.setProperty(`--preview-${key.replace('Size','')}-size`,`${t[key]}px`));
-    const localHref=typographyFontUrl(t);let link=$('adminTypographyFontLink');
-    if(localHref){if(!link){link=document.createElement('link');link.id='adminTypographyFontLink';link.rel='stylesheet';document.head.append(link);}if(link.href!==localHref)link.href=localHref;}else if(link)link.remove();
-    const frame=$('fullTypographyPreviewFrame');if(!frame.hidden){try{applyTypographyToDocument(frame.contentDocument,t);}catch(error){status('typographyStatus','Pratinjau penuh tidak dapat diperbarui. Pastikan halaman undangan berada pada domain yang sama.',true);}}
+    const t=readTypographyForm(),frame=$('fullTypographyPreviewFrame');
+    if(frame?.contentDocument?.documentElement){
+      try{applyTypographyToDocument(frame.contentDocument,t);enableDoubleClickTextSizing(frame.contentDocument);}
+      catch(error){status('typographyStatus','Preview undangan tidak dapat diperbarui. Pastikan halaman Admin dan undangan berada pada domain yang sama.',true);}
+    }
   }
   function renderTypography(){
     const saved=current.typography&&typeof current.typography==='object'?current.typography:{};
+    customTextStyles=saved.customTextStyles&&typeof saved.customTextStyles==='object'?{...saved.customTextStyles}:Object.fromEntries(Object.entries(saved.customTextSizes||{}).map(([selector,size])=>[selector,{size:Number(size)}]));
     Object.entries(fontChoices).forEach(([key,choices])=>{const el=$(fontFieldIds[key]);el.innerHTML=choices.map(name=>`<option value="${esc(name)}">${esc(name)}</option>`).join('');el.value=choices.includes(saved[key])?saved[key]:typographyDefaults[key];});
     Object.entries(sizeFieldIds).forEach(([key,id])=>{const [min,max]=sizeLimits[key],raw=Number(saved[key]??typographyDefaults[key]),value=Number.isFinite(raw)?raw:typographyDefaults[key];set(id,Math.max(min,Math.min(max,value)));});
     typographyInputIds.forEach(id=>{const el=$(id);el.oninput=updateTypographyPreview;el.onchange=updateTypographyPreview;});updateTypographyPreview();
   }
 
-  const fullPreviewButton=$('toggleFullTypographyPreview');
-  fullPreviewButton.onclick=()=>{
-    const frame=$('fullTypographyPreviewFrame');
-    const opening=frame.hidden;
-    frame.hidden=!opening;
-    fullPreviewButton.textContent=opening?'Tutup preview seluruh undangan':'Buka preview seluruh undangan';
-    if(opening){
-      if(!frame.dataset.loaded){frame.onload=()=>{frame.dataset.loaded='true';[500,1200,2400].forEach(delay=>window.setTimeout(updateTypographyPreview,delay));};frame.src='../?adminTypographyPreview=1';}
-      else updateTypographyPreview();
-    }
+  const fullPreviewFrame=$('fullTypographyPreviewFrame');
+  fullPreviewFrame.onload=()=>{
+    fullPreviewFrame.dataset.loaded='true';
+    [300,900,1800].forEach(delay=>window.setTimeout(updateTypographyPreview,delay));
+    try{enableDoubleClickTextSizing(fullPreviewFrame.contentDocument);applyTypographyToDocument(fullPreviewFrame.contentDocument,readTypographyForm());}
+    catch(error){status('typographyStatus','Preview undangan tidak dapat diakses. Pastikan halaman Admin dan undangan berada pada domain yang sama.',true);}
   };
+  fullPreviewFrame.src='../?adminTypographyPreview=1';
+  const previewViewport=$('typographyPreviewViewport');
+  function setTypographyPreviewDevice(device){
+    const mobile=device==='mobile';previewViewport.classList.toggle('mobile-preview',mobile);
+    $('previewMobile').classList.toggle('active',mobile);$('previewDesktop').classList.toggle('active',!mobile);
+    $('previewMobile').setAttribute('aria-pressed',String(mobile));$('previewDesktop').setAttribute('aria-pressed',String(!mobile));
+  }
+  $('previewDesktop').onclick=()=>setTypographyPreviewDevice('desktop');
+  $('previewMobile').onclick=()=>setTypographyPreviewDevice('mobile');
+  setTypographyPreviewDevice('desktop');
   $('resetTypography').onclick=()=>{current.typography={};renderTypography();status('typographyStatus','Pengaturan default dipulihkan. Klik Simpan pengaturan font untuk menerapkan.');};
   $('saveTypography').onclick=()=>{
     const typography=readTypographyForm();

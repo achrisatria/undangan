@@ -13,31 +13,7 @@
 <section id="tab-photos" class="panel tab-panel" hidden><div class="section-head"><div><span class="eyebrow">MEDIA UTAMA</span><h2>Foto undangan</h2><p>Setiap foto memiliki tombol unggah sendiri. Gunakan JPG, PNG, atau WebP, maksimal 10 MB.</p></div></div><div class="media-grid" id="photoFields"></div><div id="sectionBackgroundFields" class="section-background-editor"></div><div class="actions"><button id="savePhotos" class="btn">Simpan semua foto</button><span id="photoStatus" class="status"></span></div></section>
 <section id="tab-colors" class="panel tab-panel" hidden><div class="section-head"><div><span class="eyebrow">DESIGN SYSTEM</span><h2>Warna setiap halaman</h2><p>Atur warna latar, teks, dan aksen untuk tiap bagian. Nilai awal mengikuti desain ivory-gold sebelumnya.</p></div><button id="resetColors" class="btn btn-light" type="button">Kembalikan warna awal</button></div><div id="colorEditor" class="color-editor"></div><div class="actions"><button id="saveColors" class="btn">Simpan warna halaman</button><span id="colorStatus" class="status"></span></div></section>
 <section id="tab-typography" class="panel tab-panel" hidden>
-<div class="section-head"><div><span class="eyebrow">TYPOGRAPHY SYSTEM</span><h2>Tipografi & jenis font</h2><p>Atur font seluruh nama dan tulisan undangan. Semua teks diratakan ke tengah; susunan foto dan elemen nonteks tetap dipertahankan.</p></div><button id="resetTypography" class="btn btn-light" type="button">Kembalikan default</button></div>
-
-<div class="typography-grid">
-  <article class="typography-card"><h3>Jenis font</h3><div class="form-grid">
-    <label>Font nama pengantin & nama tamu<select id="typeNameFont"></select><small>Nama lengkap, nama panggilan, orang tua, dan nama tamu.</small></label>
-    <label>Font judul & heading<select id="typeHeadingFont"></select><small>Judul utama dan judul setiap bagian.</small></label>
-    <label>Font teks isi<select id="typeBodyFont"></select><small>Paragraf, deskripsi, alamat, tanggal, dan informasi.</small></label>
-    <label>Font label & keterangan<select id="typeLabelFont"></select><small>Label kecil, kicker, referensi, dan metadata.</small></label>
-    <label>Font aksen & ornamen<select id="typeScriptFont"></select><small>Menggunakan Manrope agar seluruh aksen tetap bersih, konsisten, dan tanpa tulisan sambung.</small></label>
-    <label>Font tulisan Arab<select id="typeArabicFont"></select><small>Khusus basmalah dan teks beraksara Arab.</small></label>
-    <label>Font tombol & formulir<select id="typeButtonFont"></select><small>Tombol, label formulir, dan kontrol RSVP.</small></label>
-    <label>Font rekening<select id="typeAccountFont"></select><small>Nama bank, nomor rekening, dan pemilik rekening.</small></label>
-  </div></article>
-  <article class="typography-card"><h3>Ukuran tulisan</h3><div class="form-grid">
-    <label>Ukuran nama pengantin & tamu (px)<input id="typeNameSize" type="number" min="16" max="100" step="1"></label>
-    <label>Ukuran judul halaman pembuka (px)<input id="typeCoverSize" type="number" min="20" max="100" step="1"></label>
-    <label>Ukuran judul bagian (px)<input id="typeSectionSize" type="number" min="22" max="76" step="1"></label>
-    <label>Ukuran teks isi (px)<input id="typeBodySize" type="number" min="11" max="24" step="1"></label>
-    <label>Ukuran label & keterangan (px)<input id="typeSmallSize" type="number" min="7" max="22" step="1"></label>
-    <label>Ukuran rekening (px)<input id="typeAccountSize" type="number" min="10" max="40" step="1"></label>
-    <label>Ukuran teks formulir (px)<input id="typeFormSize" type="number" min="10" max="24" step="1"></label>
-    <label>Ukuran tulisan Arab (px)<input id="typeArabicSize" type="number" min="12" max="40" step="1"></label>
-    <label>Ukuran tombol (px)<input id="typeButtonSize" type="number" min="8" max="20" step="1"></label>
-  </div></article>
-</div>
+<div class="section-head"><div><span class="eyebrow">TYPOGRAPHY EDITOR</span><h2>Edit tipografi langsung pada undangan</h2><p>Double-click tulisan pada undangan untuk mengubah font, ukuran, dan perataannya. Perubahan disimpan ke tautan undangan publik setelah menekan tombol simpan.</p></div></div>
 <div class="typography-preview-toolbar"><p class="muted typography-note">Klik dua kali tulisan untuk mengatur font, ukuran, dan perataan. Pilih tampilan desktop atau mobile.</p><div class="preview-device-switch" role="group" aria-label="Ukuran preview"><button type="button" id="previewDesktop" class="btn btn-light active" aria-pressed="true">Desktop</button><button type="button" id="previewMobile" class="btn btn-light" aria-pressed="false">Mobile</button></div></div>
 <div class="typography-full-preview" id="typographyPreviewViewport"><iframe id="fullTypographyPreviewFrame" title="Undangan langsung — klik dua kali tulisan untuk mengedit font dan ukuran" loading="eager"></iframe></div>
 <dialog id="textStyleDialog" class="text-style-dialog">

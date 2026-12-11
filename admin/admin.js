@@ -364,27 +364,41 @@
   let customTextStyles={};
   let activeTextEdit=null;
   function readTypographyForm(){
-    const result={};
-    Object.entries(fontFieldIds).forEach(([key,id])=>result[key]=$(id).value);
-    Object.entries(sizeFieldIds).forEach(([key,id])=>result[key]=Number($(id).value)||typographyDefaults[key]);
-    result.customTextStyles={...customTextStyles};
-    return result;
+    // Tipografi kini diedit langsung dari preview. Pertahankan pengaturan
+    // kategori yang sudah tersimpan agar tidak terhapus saat menyimpan gaya
+    // individual; hanya customTextStyles yang berubah melalui double-click.
+    const saved=current.typography&&typeof current.typography==='object'?current.typography:{};
+    return {...typographyDefaults,...saved,customTextStyles:{...customTextStyles}};
   }
   function buildStableTextSelector(el,doc){
     if(!el||!doc?.body||el===doc.body||el===doc.documentElement)return '';
-    if(el.id)return `#${CSS.escape(el.id)}`;
-    const parts=[];let node=el;
+    // Prefer a real ID anchor when available, then add a structural path only
+    // below that anchor. Without an ID, use a complete path from body.
+    const parts=[];
+    let node=el;
+    let selector='';
     while(node&&node!==doc.body&&node.nodeType===1){
-      if(node.id){parts.unshift(`#${CSS.escape(node.id)}`);break;}
+      if(node.id){
+        selector=`#${CSS.escape(node.id)}${parts.length?' > '+parts.join(' > '):''}`;
+        break;
+      }
       const tag=node.tagName.toLowerCase();
-      const classes=[...node.classList].filter(c=>!c.startsWith('admin-')).slice(0,2).map(c=>`.${CSS.escape(c)}`).join('');
       const parent=node.parentElement;
-      const siblings=parent?[...parent.children].filter(x=>x.tagName===node.tagName):[];
-      const nth=siblings.length>1?`:nth-of-type(${siblings.indexOf(node)+1})`:'';
-      parts.unshift(`${tag}${classes}${nth}`);node=parent;
+      if(!parent)return '';
+      const sameTag=[...parent.children].filter(child=>child.tagName===node.tagName);
+      const index=sameTag.indexOf(node)+1;
+      if(index<1)return '';
+      parts.unshift(`${tag}:nth-of-type(${index})`);
+      node=parent;
     }
-    return parts.length?`body > ${parts.join(' > ')}`:'';
+    if(!selector&&parts.length)selector=`body > ${parts.join(' > ')}`;
+    if(!selector)return '';
+    try{
+      const matches=doc.querySelectorAll(selector);
+      return matches.length===1&&matches[0]===el?selector:'';
+    }catch(_){return '';}
   }
+
   function applyCustomTextStyles(doc,t){
     if(!doc?.body)return;
     const map=t.customTextStyles&&typeof t.customTextStyles==='object'?t.customTextStyles:{};
@@ -399,8 +413,13 @@
   }
   function findEditableTextElement(target){
     let el=target?.nodeType===Node.TEXT_NODE?target.parentElement:target;
-    const blocked='script,style,svg,input,textarea,select,option,button,body,html,main,section,article,nav,form';
+    // Only visitor-submitted messages are excluded. The guestbook heading,
+    // introductory copy, closing text, labels, links and button captions remain editable.
+    const excludedGuestbook='.guestbook-entry, .guestbook-entry *';
+    const blocked='script,style,noscript,svg,path,input,textarea,select,option,body,html,main,section,article,nav,form';
+    if(el?.closest?.(excludedGuestbook))return null;
     while(el&&el.nodeType===1&&!el.matches(blocked)){
+      if(el.closest?.(excludedGuestbook))return null;
       const hasDirectText=[...el.childNodes].some(n=>n.nodeType===Node.TEXT_NODE&&n.textContent.trim());
       if(hasDirectText&&el.textContent.trim())return el;
       el=el.parentElement;
@@ -410,7 +429,7 @@
   function enableDoubleClickTextSizing(doc){
     if(!doc?.body||doc.body.dataset.adminTextSizing==='on')return;
     doc.body.dataset.adminTextSizing='on';
-    const hint=doc.createElement('style');hint.id='adminTextSizingHint';hint.textContent='body :where(h1,h2,h3,h4,h5,h6,p,span,strong,em,b,i,small,label,a,time,address,blockquote,figcaption,li){cursor: text!important}';doc.head.append(hint);
+    const hint=doc.createElement('style');hint.id='adminTextSizingHint';hint.textContent='body :where(h1,h2,h3,h4,h5,h6,p,span,strong,em,b,i,small,label,a,time,address,blockquote,figcaption,li,button,summary,legend,th,td){cursor: text!important} .guestbook-entry, .guestbook-entry *{cursor: default!important}';doc.head.append(hint);
     doc.addEventListener('dblclick',event=>{
       const el=findEditableTextElement(event.target);
       if(!el)return;
@@ -494,9 +513,7 @@
   function renderTypography(){
     const saved=current.typography&&typeof current.typography==='object'?current.typography:{};
     customTextStyles=saved.customTextStyles&&typeof saved.customTextStyles==='object'?{...saved.customTextStyles}:Object.fromEntries(Object.entries(saved.customTextSizes||{}).map(([selector,size])=>[selector,{size:Number(size)}]));
-    Object.entries(fontChoices).forEach(([key,choices])=>{const el=$(fontFieldIds[key]);el.innerHTML=choices.map(name=>`<option value="${esc(name)}">${esc(name)}</option>`).join('');el.value=choices.includes(saved[key])?saved[key]:typographyDefaults[key];});
-    Object.entries(sizeFieldIds).forEach(([key,id])=>{const [min,max]=sizeLimits[key],raw=Number(saved[key]??typographyDefaults[key]),value=Number.isFinite(raw)?raw:typographyDefaults[key];set(id,Math.max(min,Math.min(max,value)));});
-    typographyInputIds.forEach(id=>{const el=$(id);el.oninput=updateTypographyPreview;el.onchange=updateTypographyPreview;});updateTypographyPreview();
+    updateTypographyPreview();
   }
 
   const fullPreviewFrame=$('fullTypographyPreviewFrame');
@@ -544,7 +561,6 @@
   $('previewMobile').onclick=()=>setTypographyPreviewDevice('mobile');
   window.addEventListener('resize',()=>{if(previewDevice==='mobile')syncPreviewViewportWidth();});
   setTypographyPreviewDevice('desktop');
-  $('resetTypography').onclick=()=>{current.typography={};renderTypography();status('typographyStatus','Pengaturan default dipulihkan. Klik Simpan pengaturan font untuk menerapkan.');};
   $('saveTypography').onclick=async()=>{
     const typography=readTypographyForm();
     const saved=await savePatch({typography},'typographyStatus');

@@ -50,7 +50,7 @@
 .guest-copy-btn{flex:0 0 auto;white-space:nowrap}
 @media(max-width:560px){.guest-link-row{flex-direction:column}.guest-copy-btn{width:100%}}
 
-.typography-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.typography-card{min-width:0;padding:18px;border:1px solid var(--line);border-radius:14px;background:#fff}.typography-card h3{margin:0 0 16px}.typography-card small{font-size:11px;font-weight:400;color:var(--muted);line-height:1.45}.typography-card select{width:100%;padding:12px;border:1px solid #dcd9d0;border-radius:9px;background:#fff;color:var(--ink);font:14px Manrope,Arial,sans-serif}.typography-note{font-size:12px}@media(max-width:760px){.typography-grid{grid-template-columns:1fr}}
+.typography-note{font-size:12px}
 
 /* Live full invitation preview is embedded directly in the typography editor. */
 .typography-full-preview{display:block;position:relative;margin-top:18px;padding:0;border:0;border-radius:0;background:#fff;overflow:visible;box-sizing:border-box;transition:width .18s ease}#fullTypographyPreviewFrame{display:block;width:100%;max-width:none;height:900px;border:0;border-radius:0;background:#f8f6f1;box-sizing:border-box}.typography-full-preview.mobile-preview{border:0;border-radius:0;box-shadow:none}.typography-full-preview.mobile-preview #fullTypographyPreviewFrame{height:820px;border:0;border-radius:0}
